@@ -1,4 +1,7 @@
-/* Mecmûa renkleri: lacivert mürekkep, serin kâğıt */
-:root{--p-bg:#f4f5f7;--p-surf:#ffffff;--p-ink:#171a21;--p-muted:#5f6673;--p-line:#e0e3e9;--p-chip:#eceef3;--p-acc:#3346c9;--p-accbg:#e7eafb;--p-deep:#1b2350}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p-bg:#0f1116;--p-surf:#171a21;--p-ink:#e8eaf0;--p-muted:#9aa1ae;--p-line:#272b35;--p-chip:#20242d;--p-acc:#8e9dff;--p-accbg:#222a4d;--p-deep:#2a3478}}
-:root[data-theme="dark"]{--p-bg:#0f1116;--p-surf:#171a21;--p-ink:#e8eaf0;--p-muted:#9aa1ae;--p-line:#272b35;--p-chip:#20242d;--p-acc:#8e9dff;--p-accbg:#222a4d;--p-deep:#2a3478}
+/* Mecmûa renkleri: lacivert mürekkep, serin kâğıt (tasarım incelemesine göre güncellendi) */
+:root{--p-bg:#f4f5f7;--p-surf:#ffffff;--p-ink:#171a21;--p-muted:#4b525e;--p-faint:#717885;--p-line:#e0e3e9;--p-chip:#eef0f4;--p-acc:#3346c9;--p-accbg:#e7eafb;--p-deep:#1b2350;
+  --st-todo-bg:#eef0f4;--st-todo:#3f4652;--st-prog-bg:#fef3c7;--st-prog:#92400e;--st-done-bg:#e6f4ea;--st-done:#1e5631}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p-bg:#0f1219;--p-surf:#181c26;--p-ink:#f1f3f7;--p-muted:#a6adbb;--p-faint:#767e8f;--p-line:#2a3040;--p-chip:#202532;--p-acc:#8594f2;--p-accbg:rgba(133,148,242,.14);--p-deep:#2a3478;
+  --st-todo-bg:#242936;--st-todo:#c2c8d4;--st-prog-bg:rgba(245,158,11,.16);--st-prog:#fbbf24;--st-done-bg:rgba(34,197,94,.14);--st-done:#4ade80}}
+:root[data-theme="dark"]{--p-bg:#0f1219;--p-surf:#181c26;--p-ink:#f1f3f7;--p-muted:#a6adbb;--p-faint:#767e8f;--p-line:#2a3040;--p-chip:#202532;--p-acc:#8594f2;--p-accbg:rgba(133,148,242,.14);--p-deep:#2a3478;
+  --st-todo-bg:#242936;--st-todo:#c2c8d4;--st-prog-bg:rgba(245,158,11,.16);--st-prog:#fbbf24;--st-done-bg:rgba(34,197,94,.14);--st-done:#4ade80}
