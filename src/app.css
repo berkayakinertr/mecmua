@@ -18,12 +18,7 @@ a{color:var(--acc)}
 /* --- Üst menü --- */
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--surf) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
 .nav-in{max-width:var(--site-w);margin:0 auto;height:var(--navh);display:flex;align-items:center;gap:14px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-.brand{display:flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:var(--ink)}
-.brand-mk{width:38px;height:38px;flex:none;border-radius:11px;background:var(--deep);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(212,166,74,.55)}
-.brand-mk span{font:700 22px/1 var(--ar);color:#f3e3bd;transform:translateY(-3px)}
-.brand-tx{display:flex;flex-direction:column}
-.brand-tx .ar{font-size:19px;font-weight:700;color:var(--acc);line-height:1.45}
-.brand-tx small{font:600 12px/1 var(--ui);color:var(--muted);padding-top:2px}
+.brand{flex:none;text-decoration:none;color:var(--ink);font:800 22px/1 var(--disp);letter-spacing:-.02em}
 .tabs{display:flex;gap:2px;flex:1;justify-content:flex-end;min-width:0}
 .tab{position:relative;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:12px;color:var(--muted);text-decoration:none;font:600 14.5px var(--ui);white-space:nowrap}
 .tab svg{width:18px;height:18px;flex:none}
@@ -228,10 +223,10 @@ a.sa:hover{background:var(--accbg)}
 .login{max-width:420px;margin:8vh auto 40px;padding-inline:16px}
 .login .card{display:flex;flex-direction:column;gap:12px;padding:22px}
 .login h1{margin:0;font:800 26px var(--disp)}
-.login .ar{font-size:44px;color:var(--acc);text-align:center;line-height:1.4}
+.login-b{font:800 34px/1.2 var(--disp);letter-spacing:-.02em;text-align:center;margin-bottom:14px}
 .msg{padding:8px 12px;border-radius:10px;background:#fde8e8;color:#9b1c1c;font-size:13.5px}
 .msg.ok{background:var(--accbg);color:var(--acc)}
 .foot{border-top:1px solid var(--line)}
 .foot-in{max-width:var(--site-w);margin:0 auto;padding-block:18px 28px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.foot .ar{font-size:18px;font-weight:700;color:var(--acc)}
+.foot-b{font:800 16px var(--disp);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
