@@ -116,7 +116,7 @@ function drawNav(){
   const name=user.displayName||user.email||"";const ini=String(name).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toLocaleUpperCase("tr");
   a.innerHTML=`<button type="button" class="acc-me" id="acc-me" aria-haspopup="true" aria-expanded="false"><span class="acc-av">${esc(ini)}</span><span class="acc-nm">${esc(String(name).split(" ")[0])}</span></button>
   <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small><button type="button" class="btn" data-act="cikis">Çıkış yap</button></div>`}
-function band(k,extra){const p=PAGES[k];return `<section class="band"><div class="band-in"><div><h1>${esc(p[0])}</h1><p>${extra||esc(p[2])}</p></div><div class="ar" lang="ar">${p[1]}</div></div></section>`}
+function band(k,extra){const p=PAGES[k];return `<section class="band"><div class="band-in"><div><h1>${esc(p[0])}</h1><p>${extra||esc(p[2])}</p></div></div></section>`}
 
 // Görev satırı (açılır, alt çalışmalı)
 const OPN=new Set();let hl=null;
