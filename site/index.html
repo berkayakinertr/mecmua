@@ -302,7 +302,7 @@ body.reading main{padding-bottom:0}
 .rd{display:flex;flex-direction:column;height:calc(100dvh - var(--navtop))}
 @media (max-width:900px){.rd{height:calc(100dvh - var(--navtop) - 64px - env(safe-area-inset-bottom,0px))}}
 .rd-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surf)}
-.rd-t{font:700 16px var(--disp);min-width:0;flex:1 1 160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-t{font:700 16px/1.5 var(--disp);padding-top:2px;min-width:0;flex:1 1 160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rd-pg{font-size:13px;color:var(--muted);white-space:nowrap}
 .rd-pg input{width:52px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:600 13px var(--ui);text-align:center}
 .rd-z,.rd-tools{display:inline-flex;align-items:center;gap:2px}
