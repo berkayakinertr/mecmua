@@ -28,6 +28,13 @@ Silsiletü'l-Lisan'dan ayrı bir sitedir; aynı Firebase hesabını (arabi-bebe3
 
 Herkes yalnız kendi `mecmua/{uid}` belgesini okuyup yazabilir. Davet listesini (`mecmua_izin`) yalnız site sahibi değiştirebilir.
 
+## Google Drive (PDF deposu)
+1. console.cloud.google.com → üstte proje olarak **arabi-bebe3**'ü seç.
+2. **APIs & Services → Library** → "Google Drive API" → **Enable**.
+3. **APIs & Services → OAuth consent screen** → External → uygulama adı "Mecmûa", destek e-postası → kaydet → **Publish app** (yalnız `drive.file` kullanıldığı için doğrulama gerekmez).
+4. **Credentials → Create credentials → OAuth client ID** → Web application → *Authorized JavaScript origins*: `https://mecmuam.netlify.app` → Create.
+5. Çıkan **Client ID**'yi `src/google-config.js` dosyasına yaz, `python3 build.py`.
+
 ## Veri
 - `mecmua_izin/{eposta}`: davetli kişiler (Kişiler sayfasından eklenir).
 - `mecmua/{uid}` belgesi (her kişinin kendi alanı): `{veri: JSON, updated: zaman}` — hedefler, işler, görevler.
