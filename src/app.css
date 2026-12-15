@@ -428,3 +428,60 @@ details>summary.btn{display:inline-flex;list-style:none}details>summary.btn::-we
   .rd-bar{gap:6px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
   .drop-t span{display:none}
 }
+
+/* ===== Sürüm 5: Gemini incelemesi ===== */
+/* Geniş çalışma ekranları: Takvim ve okuyucu */
+.wrap.wide,.band-in.wide{max-width:1440px}
+.week{gap:12px}
+@media (min-width:1001px){.week{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.rd-main{grid-template-columns:minmax(0,1fr) 360px}
+/* Görev satırı: sabit yuvalar, satır içi düğmeler */
+.it-min{min-width:40px;text-align:right}
+.it-c{min-width:44px;display:inline-flex;justify-content:flex-end}
+.it-mm{display:none}
+.it-bg{height:28px;padding:0 10px;border:0;border-radius:8px;background:var(--accbg);color:var(--acc);font:700 12px var(--ui);cursor:pointer;white-space:nowrap}
+.it-bg:hover{filter:brightness(.97)}
+.it-del{display:inline-grid;place-items:center;grid-auto-flow:column;gap:4px;min-width:28px;height:28px;padding:0 4px;border:0;border-radius:8px;background:transparent;color:var(--faint);cursor:pointer;opacity:0;transition:opacity .15s;font:700 12px var(--ui)}
+.it-del span{display:none}
+.it:hover .it-del,.it:focus-within .it-del,.it-del.ask{opacity:1}
+.it-del:hover,.it-del.ask{color:#b42318;background:color-mix(in srgb,#b42318 10%,transparent)}
+.it-del.ask span{display:inline}
+@media (hover:none){.it-del{opacity:1}}
+/* Grup başlığı şeridi */
+.grp-h{background:var(--p-grp);padding:6px 10px;border-radius:8px;margin:12px 0 4px}
+.grp:first-child .grp-h{margin-top:0}
+.card>.grp-h:first-child{margin-top:0}
+/* Plan: hedef üzerine gelince bağlı işler */
+.work{transition:border-color .15s,box-shadow .15s}
+.work.lk{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.goal{transition:border-color .15s}.goal:hover{border-color:var(--acc)}
+/* Haftalık bakış: gün noktaları */
+.wtab th.dh span{display:block;font-weight:500;font-size:11.5px;color:var(--faint)}
+.wtab td.days{white-space:nowrap;width:1%}
+.hd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;box-sizing:border-box;vertical-align:middle;font-style:normal}
+.hd.bos{background:var(--chip)}
+.hd.plan{border:1.5px solid var(--c);background:transparent}
+.hd.yarim{background:linear-gradient(90deg,var(--c) 50%,transparent 50%);border:1.5px solid var(--c)}
+.hd.tam{background:var(--c)}
+.hd.kacti{border:1.5px dashed #b42318;background:transparent}
+/* Belge kartı: ··· menüsü */
+.doc{position:relative}
+.doc-a{padding-right:34px}
+.doc-more{position:absolute;top:10px;right:10px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:800 16px/1 var(--ui);cursor:pointer;letter-spacing:1px}
+.doc-more:hover,.doc-more[aria-expanded="true"]{background:var(--chip);color:var(--ink)}
+.doc-menu{position:absolute;top:42px;right:10px;z-index:20;min-width:150px;display:flex;flex-direction:column;padding:6px;background:var(--surf);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px -12px rgba(0,0,0,.3)}
+.doc-menu button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font:600 13.5px var(--ui);color:var(--ink);cursor:pointer}
+.doc-menu button:hover{background:var(--accbg)}
+.doc-menu .warn{color:#b42318}
+.doc-f{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+.doc-f[hidden]{display:none}
+/* Okuyucu not kutusu */
+.ni textarea{transition:min-height .15s}
+.ni textarea:focus{min-height:64px}
+/* Mobil: süre başlığın altına */
+@media (max-width:768px){
+  .it-x .it-min{display:none}
+  .it-mm{display:inline}
+  .it-c{min-width:0}
+  .wtab td.days{display:none}.wtab th.dh{display:none}
+}

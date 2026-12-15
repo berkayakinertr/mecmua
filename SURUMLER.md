@@ -1,5 +1,15 @@
 # Sürümler
 
+## Sürüm 5 · 16 Aralık 2026 (Gemini incelemesi)
+- Genişlik: Takvim en fazla 1440 px'e yayılıyor (7 sütun, 12 px aralık); PDF okuyucuda sayfa en fazla 780 px, notlar paneli 360 px. Diğer sayfalar 1180 px.
+- Görev satırı: "Sil" satırın sağında, üzerine gelince beliren çöp kutusu (iki dokunuşla siler); "Bugüne al" durum seçicinin solunda; süre ve sayaç sabit yuvalarda, satırlar hizalı.
+- Bugün: iş başlıkları açık bir zemin şeridiyle ayrıldı.
+- Telefon: görev süresi başlığın altında; sağda yalnız durum seçici ve sayaç.
+- Belgeler: kartın sağ üstünde "···" menüsü (Düzenle, Drive'a yükle, Sil); düzenleme formu kartın içinde açılıyor.
+- Plan: hedefin üzerine gelince bağlı iş kartları vurgulanıyor.
+- Haftalık bakış: her işe Pazartesi–Pazar gün noktaları (dolu: bitti, yarım: kısmen, halka: planlı, kesikli: kaçtı).
+- Okuyucu: not kutusu odaklanınca büyüyor.
+
 ## Sürüm 4 · 16 Aralık 2026 (tasarım incelemesi)
 - Renk tokenları: daha koyu ikincil metin, soluk meta rengi, kehribar "Devam ediyor" ve yeşil "Tamamlandı" rozetleri, yeni gece modu tonları.
 - Tipografi: sayfa başlıkları Newsreader 36/28 px 500; kart başlıkları 20 px 600; görev satırları Manrope 14 px 500; meta en az 12 px.
