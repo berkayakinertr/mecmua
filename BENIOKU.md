@@ -9,8 +9,8 @@ Silsiletü'l-Lisan'dan ayrı bir sitedir; aynı Firebase hesabını (arabi-bebe3
 
 ## Kurulum (bir kez)
 1. **Netlify:** Add new site → Import an existing project → GitHub → `mecmua`.
-   Site adı: `mecmua`. Build command: boş. Publish directory: `site`.
-2. **Firebase → Authentication → Settings → Authorized domains:** `mecmua.netlify.app` ekle.
+   Site adı: `mecmuam`. Build command: boş. Publish directory: `site`.
+2. **Firebase → Authentication → Settings → Authorized domains:** `mecmuam.netlify.app` ekle.
 3. **Firebase → Firestore → Rules:** mevcut kuralların içine, `match /users/{uid} { ... }` bloğunun altına şunu ekle ve **Publish**:
 
 ```

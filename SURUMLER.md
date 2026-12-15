@@ -1,7 +1,7 @@
 # Sürümler
 
 ## Sürüm 1 · 15 Aralık 2026
-- İlk iskelet. Ayrı site: mecmua.netlify.app. Silsiletü'l-Lisan ile aynı hesap (kullanıcı adı "berkay" ya da e-posta, aynı şifre); site yalnızca sahibinin hesabıyla açılır.
+- İlk iskelet. Ayrı site: mecmuam.netlify.app. Silsiletü'l-Lisan ile aynı hesap (kullanıcı adı "berkay" ya da e-posta, aynı şifre); site yalnızca sahibinin hesabıyla açılır.
 - **Bugün:** bütün işlerin bugünkü görevleri iş iş; görevler açılır, alt çalışmalar tek tek işaretlenir; geciken görevler ve "Bugüne al".
 - **Plan:** hedefler (ekle, tamamlandı) ve işler (aktif / beklemede / hepsi). Yeni iş açma: ad, kalıp, hedef, renk, bağlantı.
 - **İş sayfası:** görevler gün gün; görev ekleme (süre, bağlantı, not, alt çalışmalar, her gün / her hafta tekrar); ayarlar (ad, durum, hedef, kalıp, renk); serbest notlar.
