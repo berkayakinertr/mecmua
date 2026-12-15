@@ -1,5 +1,12 @@
 # Sürümler
 
+## Sürüm 2 · 16 Aralık 2026
+- **Google ile giriş** eklendi.
+- **Davetli kişiler:** site sahibi hesap menüsündeki *Kişiler* sayfasından ad, e-posta ve isteğe bağlı şifre girerek kişi ekler; şifre verilirse hesap açılır, verilmezse kişi Google hesabıyla girer. Erişim tek dokunuşla kaldırılabilir.
+- Her kişi kendi boş alanıyla başlar ve bütün özellikleri (hedef, iş, görev, takvim, arşiv) kendi için kullanır; kimse başkasının alanını göremez, sahibin alanı değişmez.
+- Hesap menüsünde *Şifremi değiştir*.
+- Görünüm: logo kaldırıldı; lacivert mürekkep renkleri, Newsreader ve Manrope yazı tipleri, sade başlıklar.
+
 ## Sürüm 1 · 15 Aralık 2026
 - İlk iskelet. Ayrı site: mecmuam.netlify.app. Silsiletü'l-Lisan ile aynı hesap (kullanıcı adı "berkay" ya da e-posta, aynı şifre); site yalnızca sahibinin hesabıyla açılır.
 - **Bugün:** bütün işlerin bugünkü görevleri iş iş; görevler açılır, alt çalışmalar tek tek işaretlenir; geciken görevler ve "Bugüne al".

@@ -245,6 +245,11 @@ a.sa:hover{background:var(--accbg)}
 .foot-in{max-width:var(--site-w);margin:0 auto;padding-block:18px 28px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .foot-b{font:700 17px var(--disp);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{gap:10px;padding:10px 14px}
+.acc-menu .btn{width:100%}
+.arc-it .btn{padding:4px 8px;font-size:12.5px}
 
 </style>
 </head>
@@ -315,7 +320,8 @@ const DURUM={aktif:"Aktif",beklemede:"Beklemede",bitti:"Bitti"};
 const col=w=>RENK[w&&w.renk]||RENK.gri;
 
 // --- Veri
-function seed(){const t=today();return{v:1,
+function seedBos(){return{v:1,hedefler:[],isler:[],gorevler:[]}}
+function seed(){if(user&&!isOwner(user))return seedBos();const t=today();return{v:1,
   hedefler:[],
   isler:[
     {id:"arapca",ad:"Arapça",kalip:"dis",durum:"aktif",renk:"zumrut",hedef:"",url:SILSILE,acik:false,olusma:t,not:"Silsiletü'l-Lisan: Temhîdî ve Mübtedi kitapları; kelime, metin, dil bilgisi, ödev programı.",tasinacak:""},
@@ -346,7 +352,10 @@ function arapcaGun(d){const p=arapca();if(!p)return[];const D=p.days.find(x=>x.d
 // --- Firebase
 let auth=null,db=null,user=null,known=false;
 const isOwner=u=>!!(u&&u.email&&OWNERS.includes(u.email.toLowerCase()));
-async function push(){clearTimeout(pushT);pushT=null;if(!user||!db||!isOwner(user))return;const t=+(ls.get(TK)||Date.now());
+let member=false;const ok=()=>!!(user&&member);
+async function checkMember(u){if(!u)return false;if(isOwner(u))return true;
+  try{const d=await db.collection("mecmua_izin").doc(String(u.email||"").toLowerCase()).get();return !!d.exists}catch(e){return false}}
+async function push(){clearTimeout(pushT);pushT=null;if(!user||!db||!member)return;const t=+(ls.get(TK)||Date.now());
   try{await db.collection("mecmua").doc(user.uid).set({veri:JSON.stringify(S),updated:t});setSync("Kaydedildi")}catch(e){setSync("Kaydedilemedi; bağlantı gelince tekrar denenecek")}}
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&pushT)push()});
 addEventListener("pagehide",()=>{if(pushT)push()});
@@ -360,7 +369,7 @@ async function pull(u){
 let syncMsg="";function setSync(t){syncMsg=t;const e=$("acc-sync");if(e)e.textContent=t}
 
 // --- Yönlendirme
-const PAGES={bugun:["Bugün","اَلْيَوْمُ","Bütün işlerin bugünkü görevleri."],plan:["Plan","اَلْخُطَّةُ","Hedefler ve onlara bağlı işler. Yeni bir iş buradan açılır."],takvim:["Takvim","اَلتَّقْوِيمُ","Haftanın görevleri, işlerin renkleriyle."],hafta:["Haftalık bakış","نَظْرَةُ الْأُسْبُوعِ","Bu hafta hangi işte ne kadar ilerledin, ne aksadı."],arsiv:["Arşiv","اَلْخِزَانَةُ","Biten işler ve tamamlanan görevler; yıllara göre, aranabilir."]};
+const PAGES={bugun:["Bugün","اَلْيَوْمُ","Bütün işlerin bugünkü görevleri."],plan:["Plan","اَلْخُطَّةُ","Hedefler ve onlara bağlı işler. Yeni bir iş buradan açılır."],takvim:["Takvim","اَلتَّقْوِيمُ","Haftanın görevleri, işlerin renkleriyle."],hafta:["Haftalık bakış","نَظْرَةُ الْأُسْبُوعِ","Bu hafta hangi işte ne kadar ilerledin, ne aksadı."],kisiler:["Kişiler","","Mecmûa'yı kullanabilecek kişiler. Her kişinin kendi boş alanı olur; kimse başkasının alanını göremez."],arsiv:["Arşiv","اَلْخِزَانَةُ","Biten işler ve tamamlanan görevler; yıllara göre, aranabilir."]};
 let route="bugun",arg=null;
 function parse(){const h=location.hash.slice(1);let m;
   if((m=h.match(/^is-([\w-]+)$/))){route="is";arg=m[1];return}
@@ -379,7 +388,7 @@ const ICON={
   arti:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'};
 const NAV=["bugun","plan","takvim","hafta","arsiv"];
 function drawNav(){
-  const ok=user&&isOwner(user);
+  const ok=user&&member;
   const cur=route==="is"?"plan":route;
   $("tabs").innerHTML=ok?NAV.map(k=>`<a class="tab" href="#${k}"${cur===k?' aria-current="page"':""}>${ICON[k]}${esc(PAGES[k][0])}</a>`).join(""):"";
   $("bar").innerHTML=ok?NAV.map(k=>`<a href="#${k}"${cur===k?' aria-current="page"':""}>${ICON[k]}${esc(k==="hafta"?"Hafta":PAGES[k][0])}</a>`).join(""):"";
@@ -388,7 +397,8 @@ function drawNav(){
   if(!user){a.innerHTML="";return}
   const name=user.displayName||user.email||"";const ini=String(name).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toLocaleUpperCase("tr");
   a.innerHTML=`<button type="button" class="acc-me" id="acc-me" aria-haspopup="true" aria-expanded="false"><span class="acc-av">${esc(ini)}</span><span class="acc-nm">${esc(String(name).split(" ")[0])}</span></button>
-  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small><button type="button" class="btn" data-act="cikis">Çıkış yap</button></div>`}
+  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button></div>`}
+const hasPass=()=>!!(user&&(user.providerData||[]).some(p=>p&&p.providerId==="password"));
 function band(k,extra){const p=PAGES[k];return `<section class="band"><div class="band-in"><div><h1>${esc(p[0])}</h1><p>${extra||esc(p[2])}</p></div></div></section>`}
 
 // Görev satırı (açılır, alt çalışmalı)
@@ -488,14 +498,15 @@ function vArsiv(){const q=aq.trim().toLocaleLowerCase("tr");const m=s=>!q||Strin
   ${N.length?`<div class="card"><h2>Notlarda geçenler</h2>${N.map(w=>`<div class="arc-it"><span class="dot" style="--c:${col(w)}"></span><a href="#is-${esc(w.id)}">${esc(w.ad)}</a></div>`).join("")}</div>`:""}
   <div class="card"><h2>Tamamlanan görevler <small>${G.length}</small></h2>${G.length?Object.keys(byM).sort().reverse().map(k=>`<div class="arc-m">${MON[+k.slice(5)-1]} ${k.slice(0,4)}</div>${byM[k].map(g=>{const w=isBy(g.is)||{};return `<div class="arc-it"><span class="dot" style="--c:${col(w)}"></span><span>${esc(g.ad)}</span><small>${esc(w.ad||"")} · ${esc(fmtS(g.tarih))}</small></div>`}).join("")}`).join(""):`<div class="empty">${q?"Aramaya uyan kayıt yok.":"Tamamlanan görevler burada birikecek."}</div>`}</div></div>`}
 
-function vGiris(){return `<div class="login"><div class="login-b">Mecmûa</div><div class="card"><h1>Giriş yap</h1><p class="muted" style="margin:0">Silsiletü'l-Lisan'daki hesabınla gir: kullanıcı adı ya da e-posta, aynı şifre.</p>
-  <form id="f-giris" style="display:flex;flex-direction:column;gap:10px"><label class="f">Kullanıcı adı ya da e-posta<input id="g-mail" type="text" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required></label><label class="f">Şifre<input id="g-pass" type="password" autocomplete="current-password" required></label><div id="g-msg" class="msg" hidden></div><button class="btn main" id="g-sub">Giriş yap</button><button type="button" class="btn quiet" id="g-unut">Şifremi unuttum</button></form></div></div>`}
-function vYabanci(){return `<div class="login"><div class="login-b">Mecmûa</div><div class="card"><h1>Bu site kişiseldir</h1><p class="muted" style="margin:0">Mecmûa yalnızca sahibinin hesabıyla açılır. Silsiletü'l-Lisan'a <a href="${SILSILE}">buradan</a> gidebilirsin.</p><button type="button" class="btn" data-act="cikis">Çıkış yap</button></div></div>`}
+function vGiris(){return `<div class="login"><div class="login-b">Mecmûa</div><div class="card"><h1>Giriş yap</h1><p class="muted" style="margin:0">Sana tanımlanan e-posta ve şifreyle ya da Google hesabınla gir.</p>
+  <form id="f-giris" style="display:flex;flex-direction:column;gap:10px"><label class="f">Kullanıcı adı ya da e-posta<input id="g-mail" type="text" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required></label><label class="f">Şifre<input id="g-pass" type="password" autocomplete="current-password" required></label><div id="g-msg" class="msg" hidden></div><button class="btn main" id="g-sub">Giriş yap</button><button type="button" class="btn quiet" id="g-unut">Şifremi unuttum</button></form><div class="or"><span>ya da</span></div><button type="button" class="btn gbtn" id="g-google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google ile giriş yap</button></div></div>`}
+function vYabanci(){return `<div class="login"><div class="login-b">Mecmûa</div><div class="card"><h1>Bu site kişiseldir</h1><p class="muted" style="margin:0">Mecmûa yalnızca davet edilen hesaplarla açılır. Davet edildiysen, seni ekleyen kişiye hangi e-postayla eklendiğini sor. Silsiletü'l-Lisan'a <a href="${SILSILE}">buradan</a> gidebilirsin.</p><button type="button" class="btn" data-act="cikis">Çıkış yap</button></div></div>`}
 
 function render(){parse();const m=$("main");
   if(CFG&&!known){m.innerHTML=`<div class="login"><div class="login-b">Mecmûa</div><p class="muted" style="text-align:center">Açılıyor…</p></div>`;drawNav();return}
   if(CFG&&!user){if(route!=="giris"){want=location.hash.slice(1)||want;history.replaceState(null,"","#giris");route="giris"}m.innerHTML=vGiris();drawNav();bindLogin();return}
-  if(user&&!isOwner(user)){m.innerHTML=vYabanci();drawNav();return}
+  if(user&&!member){m.innerHTML=vYabanci();drawNav();return}
+  if(route==="kisiler"){if(isOwner(user)){m.innerHTML=band("kisiler")+`<div class="wrap" id="kisi-root"><div class="empty">Yükleniyor…</div></div>`;drawNav();drawKisiler()}else go("bugun");return}
   if(route==="giris"){history.replaceState(null,"","#bugun");route="bugun"}
   if(location.hash.startsWith("#gorev-")){const g=gBy(arg);if(g){hl=g.id;if((g.alt||[]).length)OPN.add(g.id);route="is";arg=g.is;
     m.innerHTML=g.tarih===today()?vBugun():vIs()}else m.innerHTML=vBugun()}
@@ -551,15 +562,41 @@ $("add-b").onclick=()=>openAdd();
 
 // --- Giriş
 function bindLogin(){const f=$("f-giris");if(!f)return;const msg=(t,ok)=>{const e=$("g-msg");e.hidden=!t;e.textContent=t||"";e.classList.toggle("ok",!!ok)};
-  const ERR={"auth/invalid-email":"E-posta adresi geçersiz.","auth/invalid-credential":"Kullanıcı adı ya da şifre hatalı.","auth/wrong-password":"Kullanıcı adı ya da şifre hatalı.","auth/user-not-found":"Bu e-postayla bir hesap yok.","auth/too-many-requests":"Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.","auth/network-request-failed":"İnternet bağlantısı yok.","auth/unauthorized-domain":"Bu adres Firebase'de izinli değil (Authorized domains)."};
+  const ERR={"auth/invalid-email":"E-posta adresi geçersiz.","auth/invalid-credential":"Kullanıcı adı ya da şifre hatalı.","auth/wrong-password":"Kullanıcı adı ya da şifre hatalı.","auth/user-not-found":"Bu e-postayla bir hesap yok.","auth/too-many-requests":"Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.","auth/network-request-failed":"İnternet bağlantısı yok.","auth/unauthorized-domain":"Bu adres Firebase'de izinli değil (Authorized domains).","auth/popup-closed-by-user":"","auth/cancelled-popup-request":"","auth/popup-blocked":"Tarayıcı giriş penceresini engelledi; yönlendirmeyle deneniyor…","auth/account-exists-with-different-credential":"Bu e-posta başka bir giriş yöntemiyle kayıtlı; e-posta ve şifreyle gir."};
   const mail=()=>{const v=$("g-mail").value.trim();return ALIAS[v.toLocaleLowerCase("tr")]||v};
   f.onsubmit=async e=>{e.preventDefault();if(!auth)return;$("g-sub").disabled=true;msg("");try{await auth.signInWithEmailAndPassword(mail(),$("g-pass").value)}catch(x){msg(ERR[x&&x.code]||"Giriş yapılamadı.")}finally{const b=$("g-sub");if(b)b.disabled=false}};
+  $("g-google").onclick=async()=>{if(!auth)return;msg("");const pr=new firebase.auth.GoogleAuthProvider();try{pr.setCustomParameters&&pr.setCustomParameters({prompt:"select_account"})}catch(x){}
+    try{await auth.signInWithPopup(pr)}catch(x){if(x&&(x.code==="auth/popup-blocked"||x.code==="auth/operation-not-supported-in-this-environment")){msg(ERR["auth/popup-blocked"]);auth.signInWithRedirect(pr)}else if(ERR[x&&x.code]!==""){msg(ERR[x&&x.code]||"Google ile giriş yapılamadı.")}}};
   $("g-unut").onclick=async()=>{const m=mail();if(!m){msg("Önce kullanıcı adını ya da e-postanı yaz.");return}try{await auth.sendPasswordResetEmail(m);msg("Şifre yenileme bağlantısı e-postana gönderildi.",true)}catch(x){msg(ERR[x&&x.code]||"Gönderilemedi.")}}}
 async function logout(){if(pushT)await push();[VK,TK,UK,AK].forEach(ls.del);try{await auth.signOut()}catch(e){}location.hash="giris";location.reload()}
 
+// --- Kişiler (yalnız sahip): davet listesi mecmua_izin/{eposta}
+async function drawKisiler(){const r=$("kisi-root");if(!r)return;let L=[];
+  try{const q=await db.collection("mecmua_izin").get();L=q.docs.map(d=>Object.assign({mail:d.id},d.data()))}catch(e){r.innerHTML=`<div class="note">Liste okunamadı. Firestore kurallarına mecmua_izin bölümünün eklendiğinden emin ol.</div>`;return}
+  L.sort((a,b)=>(a.eklenme||"")<(b.eklenme||"")?-1:1);
+  r.innerHTML=`<div class="card"><h2>Davetli kişiler <small>${L.length}</small></h2>${L.length?L.map(k=>`<div class="arc-it"><span><b>${esc(k.ad||k.mail)}</b> <span class="muted">${esc(k.mail)}</span></span><small>${esc(k.eklenme?fmtS(k.eklenme):"")}</small><button type="button" class="btn quiet warn" data-act="kisil" data-mail="${esc(k.mail)}">Erişimi kaldır</button></div>`).join(""):`<div class="empty">Henüz kimse eklenmedi.</div>`}</div>
+  <div class="card"><h2>Kişi ekle</h2><form id="f-kisi" style="display:flex;flex-direction:column;gap:10px"><div class="row"><label class="f">Ad<input name="ad" required placeholder="Ör. Yusuf"></label><label class="f">E-posta<input name="mail" type="email" required autocomplete="off"></label><label class="f">Şifre (en az 6 karakter)<input name="pass" type="text" minlength="6" autocomplete="off" placeholder="Boş bırakırsan yalnız Google ile girer"></label></div>
+   <p class="muted" style="margin:0;font-size:13.5px">Kişi kendi boş alanıyla başlar; senin işlerini, görevlerini ve notlarını göremez. Şifre belirlersen ona kendin ilet; ilk girişten sonra hesap menüsünden değiştirebilir. Gmail adresi ise Google ile de girebilir.</p>
+   <div id="k-msg" class="msg" hidden></div><div class="row end"><button class="btn main" id="k-sub">Kişiyi ekle</button></div></form></div>`}
+async function addKisi(d){const msg=(t,okk)=>{const e=$("k-msg");if(e){e.hidden=!t;e.textContent=t||"";e.classList.toggle("ok",!!okk)}};
+  const mail=String(d.mail||"").trim().toLowerCase(),pass=String(d.pass||"");if(!mail)return;$("k-sub").disabled=true;msg("");
+  let note="";
+  if(pass){try{const sec=firebase.apps.find(a=>a.name==="davet")||firebase.initializeApp(CFG,"davet");const sa=sec.auth();const c=await sa.createUserWithEmailAndPassword(mail,pass);try{await c.user.updateProfile({displayName:String(d.ad||"").trim()})}catch(x){}await sa.signOut();note="Hesap şifreyle açıldı."}
+    catch(x){if(x&&x.code==="auth/email-already-in-use")note="Bu e-postanın zaten bir hesabı var; kendi şifresiyle ya da Google ile girer.";else if(x&&x.code==="auth/weak-password"){msg("Şifre en az 6 karakter olmalı.");$("k-sub").disabled=false;return}else{msg("Hesap açılamadı. "+(x&&x.code?`(${x.code})`:""));$("k-sub").disabled=false;return}}}
+  else note="Google hesabıyla girebilir.";
+  try{await db.collection("mecmua_izin").doc(mail).set({ad:String(d.ad||"").trim(),eklenme:today(),ekleyen:user.email})}catch(x){msg("Davet kaydedilemedi. Firestore kurallarını kontrol et.");$("k-sub").disabled=false;return}
+  await drawKisiler();toast(`${d.ad||mail} eklendi. ${note}`)}
+async function delKisi(mail){try{await db.collection("mecmua_izin").doc(mail).delete();toast("Erişim kaldırıldı")}catch(e){toast("Kaldırılamadı")}drawKisiler()}
+document.addEventListener("submit",async e=>{const f=e.target;
+  if(f.id==="f-kisi"){e.preventDefault();addKisi(Object.fromEntries(new FormData(f).entries()))}
+  if(f.id==="f-sifre"){e.preventDefault();const p=new FormData(f).get("p");try{await user.updatePassword(p);toast("Şifre değiştirildi")}catch(x){toast(x&&x.code==="auth/requires-recent-login"?"Güvenlik için çıkış yapıp tekrar gir, sonra yeniden dene.":"Şifre değiştirilemedi")}const mm=$("acc-menu");if(mm)mm.hidden=true}});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a)return;
+  if(a.dataset.act==="sifre"){const f=$("f-sifre");if(f){f.hidden=!f.hidden;e.stopPropagation()}}
+  if(a.dataset.act==="kisil"){if(a.dataset.ok)delKisi(a.dataset.mail);else{a.dataset.ok="1";a.textContent="Kaldırmak için tekrar bas";setTimeout(()=>{if(a.isConnected){delete a.dataset.ok;a.textContent="Erişimi kaldır"}},3000)}}});
+
 // --- Başlat
 load();parse();
-if(!CFG){known=true;user={displayName:"Berkay",email:OWNERS[0],uid:"yerel"};render()}
+if(!CFG){known=true;user={displayName:"Berkay",email:OWNERS[0],uid:"yerel"};member=true;render()}
 else{
   if(ls.get(UK)){user=null}
   render();
@@ -567,7 +604,7 @@ else{
   const js=s=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=base+s;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
   js("firebase-app-compat.js").then(()=>Promise.all([js("firebase-auth-compat.js"),js("firebase-firestore-compat.js")])).then(()=>{
     firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();try{auth.languageCode="tr"}catch(e){}
-    auth.onAuthStateChanged(async u=>{user=u;if(u&&isOwner(u))await pull(u);known=true;
+    auth.onAuthStateChanged(async u=>{user=u;member=u?await checkMember(u):false;if(member)await pull(u);known=true;
       if(u&&want&&want!=="giris"){const w=want;want=null;location.hash=w;return}render()})
   }).catch(()=>{known=true;$("main").innerHTML=`<div class="login"><div class="card"><h1>Bağlantı kurulamadı</h1><p class="muted">Giriş servisine ulaşılamadı. İnternet bağlantını kontrol edip sayfayı yenile.</p></div></div>`})
 }

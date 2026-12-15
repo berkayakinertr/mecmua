@@ -228,3 +228,8 @@ a.sa:hover{background:var(--accbg)}
 .foot-in{max-width:var(--site-w);margin:0 auto;padding-block:18px 28px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .foot-b{font:700 17px var(--disp);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{gap:10px;padding:10px 14px}
+.acc-menu .btn{width:100%}
+.arc-it .btn{padding:4px 8px;font-size:12.5px}
