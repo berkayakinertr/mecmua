@@ -4,7 +4,7 @@
 - **Görev durumu (Notion gibi):** Yapılacak / Devam ediyor / Tamamlandı. Alt çalışmalardan biri işaretlenince görev kendiliğinden "Devam ediyor" olur, hepsi bitince "Tamamlandı".
 - Tamamlanan görev gün ve saatiyle **Arşiv**'e geçer; Arşiv tamamlanma gününe göre ("16 Aralık 2026, Çarşamba") gruplanır, oradan "Geri al" denebilir. Bugün sayfasında bugün tamamlananlar ayrı, kapalı bir bölümde durur.
 - **Okumalarım** (menüde yeni): Notion'daki Yusuf Kaplan okuma planı (125 kitap, 5 aşama, 1. aşamanın tarihleri) aktarıldı. Şimdi okunan kitap, kaldığın sayfa ve ilerleme; aşama aşama liste, durum (Sırada / Okunuyor / Bitti), arama, kitap ekleme. Biten kitap bitiş tarihiyle Arşiv'e geçer. Bugün sayfasında okuma kartı.
-- **Belgeler:** PDF yükleme (sürükle-bırak), tür, yazar, kitapla eşleme. PDF'ler şimdilik yüklendiği cihazda saklanır; Google Drive bağlantısı için istemci kimliği bekleniyor (BENIOKU).
+- **Belgeler:** PDF yükleme (sürükle-bırak), tür, yazar, kitapla eşleme. PDF'ler yükleyen kişinin Google Drive'ındaki "Mecmûa" klasörüne gider (yalnız bu sitenin oluşturduğu dosyalara erişim: drive.file) ve cihazda da önbelleğe alınır; başka bir cihazda açılınca Drive'dan indirilir.
 - **Okuyucu:** sayfa sayfa PDF; metni seçip dört renkle vurgulama, altını çizme, seçime ya da sayfaya not; notlar yan panelde, tıklayınca o yere gider; kaldığın sayfa hatırlanır; yakınlaştırma. Notlar ve çizimler hesaba kaydedilir; Arşiv'de aranabilir.
 - Not: Notion'daki "Konüçyüs" yazımı "Konfüçyüs" olarak düzeltildi.
 
