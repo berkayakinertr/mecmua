@@ -15,3 +15,8 @@ open(os.path.join(out,"index.html"),"w",encoding="utf-8").write(h)
 shutil.copy(os.path.join(D,"src/icon.svg"),os.path.join(out,"icon.svg"))
 open(os.path.join(out,"robots.txt"),"w").write("User-agent: *\nDisallow: /\n")
 print("site/index.html",len(h))
+
+# tasarım inceleme sayfası (herkese açık, noindex)
+src=os.path.join(D,"src/inceleme")
+if os.path.isdir(src):
+    shutil.rmtree(os.path.join(out,"inceleme"),ignore_errors=True);shutil.copytree(src,os.path.join(out,"inceleme"))
