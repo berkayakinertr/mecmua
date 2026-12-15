@@ -1,5 +1,16 @@
 # Sürümler
 
+## Sürüm 4 · 16 Aralık 2026 (tasarım incelemesi)
+- Renk tokenları: daha koyu ikincil metin, soluk meta rengi, kehribar "Devam ediyor" ve yeşil "Tamamlandı" rozetleri, yeni gece modu tonları.
+- Tipografi: sayfa başlıkları Newsreader 36/28 px 500; kart başlıkları 20 px 600; görev satırları Manrope 14 px 500; meta en az 12 px.
+- Kartlar 18 px köşe, 20/16 px iç boşluk. Birincil düğmeler 36 px, ikincil 34 px; "+ Ekle" hap biçiminde. Bütün durum seçicileri tek bileşen (28 px; mobilde 40 px).
+- Bugün: üç sayı kutusu yerine tek satırlık özet hapı; görev satırında durum, süre ve alt çalışma sayacı sağda tek satırda.
+- İş sayfası: Ayarlar formu sağdan açılan çekmeceye taşındı (başlıktaki dişli düğme); sağ sütunda haftalık özet ve Notlar.
+- PDF okuyucu: tek satır araç çubuğu (geri, başlık, sayfa, kâğıt tonu, Notlar); seçimin üstünde koyu yüzen menü (4 renk, altını çiz, not); Gündüz / Sepya / Gece kâğıt tonu (gece modunda kendiliğinden Gece); not kartlarında üzerine gelince beliren çöp kutusu.
+- Mobil (≤768 px): alt çubukta 4 sekme (Bugün, Plan, Takvim, Okumalarım); Haftalık bakış ve Arşiv profil menüsünde; onay kutuları ve durum seçicileri 40 px dokunma alanı.
+- Plan: boş sayaçlar yerine "Henüz görev atanmadı"; iş kartında 4 px şerit ve başlıkta 8 px renk noktası.
+- Belgeler: 64 px yüksekliğinde tek satır yükleme şeridi. Haftalık bakış: üç mini özet kartı (toplam süre, tamamlanan görev, en aktif iş).
+
 ## Sürüm 3 · 16 Aralık 2026
 - **Görev durumu (Notion gibi):** Yapılacak / Devam ediyor / Tamamlandı. Alt çalışmalardan biri işaretlenince görev kendiliğinden "Devam ediyor" olur, hepsi bitince "Tamamlandı".
 - Tamamlanan görev gün ve saatiyle **Arşiv**'e geçer; Arşiv tamamlanma gününe göre ("16 Aralık 2026, Çarşamba") gruplanır, oradan "Geri al" denebilir. Bugün sayfasında bugün tamamlananlar ayrı, kapalı bir bölümde durur.

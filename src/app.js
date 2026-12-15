@@ -59,6 +59,7 @@ function save(){ls.set(VK,JSON.stringify(S));ls.set(TK,String(Date.now()));clear
 const isBy=id=>S.isler.find(w=>w.id===id);
 const gBy=id=>S.gorevler.find(g=>g.id===id);
 const altDone=g=>(g.alt||[]).filter(a=>a.done).length;
+const fmtMin=m=>m?`${Math.floor(m/60)?Math.floor(m/60)+" sa ":""}${m%60?m%60+" dk":""}`.trim():"–";
 const GD={yapilacak:"Yapılacak",devam:"Devam ediyor",bitti:"Tamamlandı"};
 const nowISO=()=>{const d=new Date();return `${iso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const bitGun=g=>(g.bitis||g.tarih||"").slice(0,10);
@@ -120,14 +121,14 @@ const NAV=["bugun","plan","takvim","okuma","hafta","arsiv"];
 function drawNav(){
   const ok=user&&member;
   const cur=route==="is"?"plan":route;
-  $("tabs").innerHTML=ok?NAV.map(k=>`<a class="tab" href="#${k}"${cur===k?' aria-current="page"':""}>${ICON[k]}${esc(PAGES[k][0])}</a>`).join(""):"";
-  $("bar").innerHTML=ok?NAV.map(k=>`<a href="#${k}"${cur===k?' aria-current="page"':""}>${ICON[k]}${esc(k==="hafta"?"Hafta":PAGES[k][0])}</a>`).join(""):"";
+  $("tabs").innerHTML=ok?NAV.map(k=>`<a class="tab" href="#${k}" title="${esc(PAGES[k][0])}"${cur===k?' aria-current="page"':""}>${ICON[k]}<span class="tl">${esc(PAGES[k][0])}</span></a>`).join(""):"";
+  $("bar").innerHTML=ok?NAV.filter(k=>!["hafta","arsiv"].includes(k)).map(k=>`<a href="#${k}"${cur===k?' aria-current="page"':""}>${ICON[k]}${esc(k==="hafta"?"Hafta":PAGES[k][0])}</a>`).join(""):"";
   $("bar").hidden=!ok;$("add-b").hidden=!ok;
   const a=$("acc");
   if(!user){a.innerHTML="";return}
   const name=user.displayName||user.email||"";const ini=String(name).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toLocaleUpperCase("tr");
   a.innerHTML=`<button type="button" class="acc-me" id="acc-me" aria-haspopup="true" aria-expanded="false"><span class="acc-av">${esc(ini)}</span><span class="acc-nm">${esc(String(name).split(" ")[0])}</span></button>
-  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button></div>`}
+  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><nav class="acc-nav" aria-label="Diğer bölümler">${member?`<a href="#hafta">${ICON.hafta}Haftalık bakış</a><a href="#arsiv">${ICON.arsiv}Arşiv</a>`:""}</nav><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button></div>`}
 const hasPass=()=>!!(user&&(user.providerData||[]).some(p=>p&&p.providerId==="password"));
 function band(k,extra){const p=PAGES[k];return `<section class="band"><div class="band-in"><div><h1>${esc(p[0])}</h1><p>${extra||esc(p[2])}</p></div></div></section>`}
 
@@ -135,11 +136,13 @@ function band(k,extra){const p=PAGES[k];return `<section class="band"><div class
 const OPN=new Set();let hl=null;
 function gRow(g,o){o=o||{};const w=isBy(g.is)||{};const A=g.alt||[];const c=altDone(g);const op=OPN.has(g.id)&&A.length;
   const rows=A.map((a,i)=>`<li class="s${a.done?" done":""}"><label class="ck sm" style="--c:${col(w)}"><input type="checkbox" data-alt="${g.id}|${i}" ${a.done?"checked":""} aria-label="${esc(a.t)} yapıldı"><span></span></label>${a.h?`<a class="sa" ${lnk(a.h)}><b>${esc(a.t)}</b><i aria-hidden="true">${ext(a.h)?"↗":"›"}</i></a>`:`<div class="sa"><b>${esc(a.t)}</b></div>`}</li>`).join("");
+  const meta=[o.tarih?esc(rel(g.tarih)):"",g.done&&g.bitis?esc(fmtS(bitGun(g)))+(bitSaat(g)?" "+bitSaat(g):""):""].filter(Boolean).join(" · ");
+  const links=`${g.h?`<a ${lnk(g.h)}>Aç ${ext(g.h)?"↗":"→"}</a>`:""}${o.sil?`<button type="button" data-act="gsil" data-id="${g.id}">Sil</button>`:""}${o.tasi?`<button type="button" data-act="bugune" data-id="${g.id}">Bugüne al</button>`:""}`;
   return `<li class="it${g.done?" done":""}${hl===g.id?" hl":""}${op?" open":""}" id="g-${g.id}">
    <label class="ck" style="--c:${col(w)}"><input type="checkbox" data-done="${g.id}" ${g.done?"checked":""} aria-label="${esc(g.ad)} tamamlandı"><span></span></label>
-   <div><button type="button" class="it-op" data-op="${g.id}" aria-expanded="${!!op}" ${A.length?"":"disabled"}><span class="it-h">${o.is?`<span class="chip" style="color:${col(w)}"><span class="dot" style="--c:${col(w)}"></span>${esc(w.ad||"")}</span>`:""}<b>${esc(g.ad)}</b>${g.min?`<small>${g.min} dk</small>`:""}${o.tarih?`<small>${esc(rel(g.tarih))}</small>`:""}${g.done&&g.bitis?`<small>· ${esc(fmtS(bitGun(g)))}${bitSaat(g)?" "+bitSaat(g):""}</small>`:""}</span>${A.length?`<span class="cnt${c===A.length?" ok":""}">${c}/${A.length}<i aria-hidden="true">▾</i></span>`:""}</button>
-   ${g.not?`<p>${esc(g.not)}</p>`:""}
-   <div class="it-ln">${stSel(g)}${g.h?`<a ${lnk(g.h)}>Aç ${ext(g.h)?"↗":"→"}</a>`:""}${o.sil?`<button type="button" data-act="gsil" data-id="${g.id}">Sil</button>`:""}${o.tasi?`<button type="button" data-act="bugune" data-id="${g.id}">Bugüne al</button>`:""}</div>
+   <div class="it-b"><div class="it-r"><button type="button" class="it-op" data-op="${g.id}" aria-expanded="${!!op}" ${A.length?"":"disabled"}><span class="it-h">${o.is?`<span class="chip" style="color:${col(w)}"><span class="dot" style="--c:${col(w)}"></span>${esc(w.ad||"")}</span>`:""}<b>${esc(g.ad)}</b>${meta?`<small>${meta}</small>`:""}</span></button>
+    <span class="it-x">${stSel(g)}${g.min?`<small class="it-min">${g.min} dk</small>`:""}${A.length?`<button type="button" class="cnt${c===A.length?" ok":""}" data-op="${g.id}" aria-expanded="${!!op}" aria-label="Alt çalışmalar ${c}/${A.length}">${c}/${A.length}<i aria-hidden="true">▾</i></button>`:""}</span></div>
+   ${g.not?`<p>${esc(g.not)}</p>`:""}${links?`<div class="it-ln">${links}</div>`:""}
    ${op?`<div class="sub"><ul class="sub-l">${rows}</ul></div>`:""}</div></li>`}
 function extRows(L){return L.map(x=>`<a class="ext" href="${esc(x.h)}" target="_blank" rel="noopener"><span class="${x.done?"ok":"dot"}" style="--c:${RENK.zumrut}">${x.done?"✓":""}</span><span><b>${esc(x.t)}</b>${x.min?`<small>${x.min} dk</small>`:""}</span><span aria-hidden="true">↗</span></a>`).join("")}
 
@@ -153,8 +156,8 @@ function vBugun(){const t=today();const u=user;
   const groups=order.map(k=>{const w=isBy(k)||{ad:"Diğer"};const G=by[k];return `<div class="grp"><div class="grp-h"><span class="dot" style="--c:${col(w)}"></span><a href="#is-${esc(k)}">${esc(w.ad)}</a><small>${G.length} açık</small></div><ul class="list">${G.map(g=>gRow(g)).join("")}</ul></div>`}).join("");
   const arBlock=ar.length&&arW&&arW.durum!=="bitti"?`<div class="grp"><div class="grp-h"><span class="dot" style="--c:${col(arW)}"></span><a href="#is-arapca">Arapça</a><small>Silsiletü'l-Lisan Takvim'inden · ${ar.filter(x=>x.done).length}/${ar.length}</small></div>${extRows(ar)}</div>`:"";
   return band("bugun",esc(fmt(t)))+`<div class="wrap">
-  <div class="card hero"><div><div class="hero-g">Hoş geldin, ${esc(String(u&&u.displayName||"Berkay").split(" ")[0])}</div><div class="hero-s">${all?`Bugün ${all} görev var; ${dn} tanesi bitti.`:"Bugün için planlanmış görev yok."}</div></div>
-   <div class="stats"><div class="stat"><b>${dn}/${all}</b><span>Bugün</span></div><div class="stat"><b>${S.isler.filter(w=>w.durum==="aktif").length}</b><span>Aktif iş</span></div><div class="stat"><b>${late.length}</b><span>Geciken</span></div></div></div>
+  <div class="card hero"><div><div class="hero-g">Hoş geldin, ${esc(String(u&&u.displayName||"Berkay").split(" ")[0])}</div></div>
+   <span class="pill">${dn}/${all} görev · ${S.isler.filter(w=>w.durum==="aktif").length} aktif iş · ${late.length} geciken</span></div>
   ${typeof okBugun==="function"?okBugun():""}
   <div class="card">${groups||arBlock?groups+arBlock:`<div class="empty">${L.length?"Bugünün görevleri bitti.":"Bugün için görev yok. Sağ üstteki <b>Ekle</b> ile ya da bir işin sayfasından görev ekleyebilirsin."}</div>`}</div>
   ${doneT.length?`<details class="card"><summary class="sec-h" style="cursor:pointer;margin:0">Bugün tamamlananlar <small>${doneT.length} · Arşiv'e geçti</small></summary><ul class="list" style="margin-top:8px">${doneT.map(g=>gRow(g,{is:1})).join("")}</ul></details>`:""}
@@ -163,14 +166,14 @@ function vBugun(){const t=today();const u=user;
 
 let planF="aktif";
 function isCard(w){const G=S.gorevler.filter(g=>g.is===w.id);const d=G.filter(g=>g.done).length;const nxt=G.filter(g=>!g.done&&g.tarih>=today()).sort((a,b)=>a.tarih<b.tarih?-1:1)[0];const h=w.hedef&&S.hedefler.find(x=>x.id===w.hedef);
-  return `<a class="work" href="#is-${esc(w.id)}" style="--c:${col(w)}"><b>${esc(w.ad)}</b><div class="meta"><span class="chip">${esc(KALIP[w.kalip]?KALIP[w.kalip].ad:"")}</span><span class="chip${w.durum==="aktif"?" on":""}">${esc(DURUM[w.durum])}</span>${h?`<span class="chip">${esc(h.ad)}</span>`:""}</div>
-   ${G.length?`<div class="prog" style="--c:${col(w)}"><i style="width:${d/G.length*100}%"></i></div><p>${d}/${G.length} görev${nxt?` · sıradaki: ${esc(nxt.ad)} (${esc(rel(nxt.tarih))})`:""}</p>`:`<p>${w.kalip==="dis"?"Kendi sitesinde takip ediliyor.":esc(w.tasinacak?"İçerik taşınacak.":"Henüz görev yok.")}</p>`}</a>`}
+  return `<a class="work" href="#is-${esc(w.id)}" style="--c:${col(w)}"><b><span class="dot" style="--c:${col(w)}"></span>${esc(w.ad)}</b><div class="meta"><span class="chip">${esc(KALIP[w.kalip]?KALIP[w.kalip].ad:"")}</span><span class="chip${w.durum==="aktif"?" on":""}">${esc(DURUM[w.durum])}</span>${h?`<span class="chip">${esc(h.ad)}</span>`:""}</div>
+   ${G.length?`<div class="prog" style="--c:${col(w)}"><i style="width:${d/G.length*100}%"></i></div><p>${d}/${G.length} görev${nxt?` · sıradaki: ${esc(nxt.ad)} (${esc(rel(nxt.tarih))})`:""}</p>`:`<p>${w.kalip==="dis"?"Kendi sitesinde takip ediliyor.":esc(w.tasinacak?"İçerik taşınacak.":"Henüz görev atanmadı.")}</p>`}</a>`}
 const colorPick=(name,cur)=>`<div class="colors" role="radiogroup" aria-label="Renk">${Object.entries(RENK).map(([k,v])=>`<label><input type="radio" name="${name}" value="${k}" ${k===cur?"checked":""} aria-label="${k}"><span style="--c:${v}"></span></label>`).join("")}</div>`;
 function vPlan(){
   const W=S.isler.filter(w=>planF==="hepsi"?w.durum!=="bitti":w.durum===planF);
   const goals=S.hedefler.filter(h=>!h.bitti).map(h=>{const I=S.isler.filter(w=>w.hedef===h.id);const G=S.gorevler.filter(g=>I.some(w=>w.id===g.is));const d=G.filter(g=>g.done).length;
     return `<div class="goal"><div class="goal-h"><div><b>${esc(h.ad)}</b>${h.tarih?`<br><small>${esc(fmtS(h.tarih))} · ${esc(rel(h.tarih))}</small>`:""}</div><button type="button" class="btn quiet" data-act="hbitir" data-id="${h.id}">Tamamlandı</button></div>${h.not?`<div class="muted" style="font-size:13.5px">${esc(h.not)}</div>`:""}
-     <div class="prog"><i style="width:${G.length?d/G.length*100:0}%"></i></div><small class="muted">${I.length} iş · ${d}/${G.length} görev</small>
+     ${G.length?`<div class="prog"><i style="width:${d/G.length*100}%"></i></div>`:""}<small class="muted">${I.length} iş${G.length?` · ${d}/${G.length} görev`:" · Henüz görev atanmadı"}</small>
      ${I.length?`<ul>${I.map(w=>`<li><a href="#is-${esc(w.id)}"><span class="dot" style="--c:${col(w)}"></span>${esc(w.ad)}</a></li>`).join("")}</ul>`:`<small class="muted">Bir işin sayfasından bu hedefe bağlayabilirsin.</small>`}</div>`}).join("");
   return band("plan")+`<div class="wrap">
   <div class="card"><h2>Hedefler <small>${S.hedefler.filter(h=>!h.bitti).length}</small></h2>${goals?`<div class="goals">${goals}</div>`:`<div class="empty">Henüz hedef yok. Dönemlik ya da yıllık bir hedef ekle; işleri ona bağla.</div>`}
@@ -188,15 +191,18 @@ function vIs(){const w=isBy(arg);if(!w)return band("plan")+`<div class="wrap"><d
   let dis="";if(w.kalip==="dis"&&w.url){dis=`<a class="is-open" href="${esc(w.url)}" target="_blank" rel="noopener"><span><b>${esc(w.ad)} sitesini aç</b><br><span>${esc(w.url.replace(/^https?:\/\//,"").replace(/\/$/,""))}</span></span><i>Aç ↗</i></a>`;
     if(w.url.startsWith(SILSILE)){const p=arapca();const days=p?p.days.filter(D=>D.date>=t).sort((a,b)=>a.date<b.date?-1:1).slice(0,5):[];
       dis+=`<div class="card"><h2>Silsiletü'l-Lisan Takvim'i <small>sonraki günler</small></h2>${days.length?days.map(D=>`<div class="grp"><div class="grp-h">${esc(fmt(D.date))}<small>${esc(rel(D.date))}</small></div>${extRows(arapcaGun(D.date))}</div>`).join(""):`<div class="empty">Silsiletü'l-Lisan Takvim'inde yaklaşan gün yok ya da henüz eşitlenmedi.</div>`}<p class="muted" style="font-size:13px;margin:10px 0 0">İşaretlemeleri Silsiletü'l-Lisan'da yaparsın; burada her girişte güncellenir.</p></div>`}}
-  return `<section class="band"><div class="band-in"><div><div class="is-head"><span class="dot" style="--c:${col(w)}"></span><span class="chip">${esc(KALIP[w.kalip]?KALIP[w.kalip].ad:"")}</span><span class="chip${w.durum==="aktif"?" on":""}">${esc(DURUM[w.durum])}</span></div><h1>${esc(w.ad)}</h1><p>${esc(w.not||"")}</p></div></div></section>
+  return `<section class="band"><div class="band-in"><div><div class="is-head"><span class="dot" style="--c:${col(w)}"></span><span class="chip">${esc(KALIP[w.kalip]?KALIP[w.kalip].ad:"")}</span><span class="chip${w.durum==="aktif"?" on":""}">${esc(DURUM[w.durum])}</span><button type="button" class="btn sec" data-act="ayar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Ayarlar</button></div><h1>${esc(w.ad)}</h1><p>${esc(w.not||"")}</p></div></div></section>
   <div class="wrap">${w.tasinacak?`<div class="note">${esc(w.tasinacak)}</div>`:""}${dis}
   <div class="cols"><div class="card"><h2>Görevler <small>${G.filter(g=>g.done).length}/${G.length}</small></h2>${upH||`<div class="empty">Yaklaşan görev yok.</div>`}
     <details style="margin-top:12px" ${G.length?"":"open"}><summary class="btn">Görev ekle</summary><form id="f-gorev" data-is="${esc(w.id)}" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"><div class="row"><label class="f" style="flex-basis:100%">Görev<input name="ad" required placeholder="Ör. Bahar Bitti Güz Bitti · miyan"></label><label class="f">Tarih<input name="tarih" type="date" value="${t}" required></label><label class="f">Süre (dk)<input name="min" type="number" min="0" step="5"></label><label class="f">Tekrar<select name="tekrar"><option value="0">Bir kez</option><option value="1">Her gün</option><option value="7">Her hafta</option></select></label><label class="f">Kaç kez<input name="kac" type="number" min="1" max="120" value="1"></label></div>
      <div class="row"><label class="f">Bağlantı<input name="h" placeholder="https:// ya da #is-..."></label><label class="f">Not<input name="not"></label></div>
      <label class="f">Alt çalışmalar (her satıra bir tane; bağlantı için satırın sonuna | ve adres)<textarea name="alt" placeholder="Usûl vurarak oku&#10;Kaydet ve orijinalle kıyasla | https://..."></textarea></label><div class="row end"><button class="btn main">Görevi ekle</button></div></form></details>
     ${past.length?`<details style="margin-top:12px"><summary class="btn quiet">Tamamlananlar (${past.length}) · Arşivde</summary><ul class="list">${past.slice(0,60).map(g=>gRow(g)).join("")}</ul></details>`:""}</div>
-   <div style="display:flex;flex-direction:column;gap:18px"><div class="card"><h2>Ayarlar</h2><form id="f-isduz" data-is="${esc(w.id)}" style="display:flex;flex-direction:column;gap:10px"><label class="f">Ad<input name="ad" value="${esc(w.ad)}" required></label><label class="f">Durum<select name="durum">${Object.entries(DURUM).map(([k,v])=>`<option value="${k}" ${w.durum===k?"selected":""}>${v}</option>`).join("")}</select></label><label class="f">Hedef<select name="hedef"><option value="">Hedefsiz</option>${S.hedefler.filter(h=>!h.bitti||h.id===w.hedef).map(h=>`<option value="${h.id}" ${w.hedef===h.id?"selected":""}>${esc(h.ad)}</option>`).join("")}</select></label><label class="f">Kalıp<select name="kalip">${Object.entries(KALIP).map(([k,v])=>`<option value="${k}" ${w.kalip===k?"selected":""}>${esc(v.ad)}</option>`).join("")}</select></label><label class="f">Bağlantı<input name="url" value="${esc(w.url||"")}"></label><label class="f">Açıklama<textarea name="not">${esc(w.not||"")}</textarea></label><div class="f">Renk${colorPick("renk",w.renk)}</div><div class="row end"><button class="btn main">Kaydet</button></div></form></div>
-    <div class="card"><h2>Notlar</h2><label class="f"><span class="muted">Bu işe dair serbest notlar; kendiliğinden kaydedilir.</span><textarea id="is-not" data-is="${esc(w.id)}" rows="8">${esc(w.defter||"")}</textarea></label></div></div></div></div>`}
+   <div style="display:flex;flex-direction:column;gap:18px">${isHafta(w)}
+    <div class="card"><h2>Notlar</h2><label class="f"><span class="muted">Bu işe dair serbest notlar; kendiliğinden kaydedilir.</span><textarea id="is-not" data-is="${esc(w.id)}" rows="8">${esc(w.defter||"")}</textarea></label></div></div></div></div>
+  <div class="drw" id="drw" hidden><div class="drw-bg" data-act="ayarkapat"></div><aside class="drw-p" role="dialog" aria-modal="true" aria-labelledby="drw-t"><div class="drw-h"><h2 id="drw-t">${esc(w.ad)} · Ayarlar</h2><button type="button" class="btn quiet" data-act="ayarkapat" aria-label="Kapat">✕</button></div><form id="f-isduz" data-is="${esc(w.id)}" class="drw-f"><label class="f">Ad<input name="ad" value="${esc(w.ad)}" required></label><label class="f">Durum<select name="durum">${Object.entries(DURUM).map(([k,v])=>`<option value="${k}" ${w.durum===k?"selected":""}>${v}</option>`).join("")}</select></label><label class="f">Hedef<select name="hedef"><option value="">Hedefsiz</option>${S.hedefler.filter(h=>!h.bitti||h.id===w.hedef).map(h=>`<option value="${h.id}" ${w.hedef===h.id?"selected":""}>${esc(h.ad)}</option>`).join("")}</select></label><label class="f">Kalıp<select name="kalip">${Object.entries(KALIP).map(([k,v])=>`<option value="${k}" ${w.kalip===k?"selected":""}>${esc(v.ad)}</option>`).join("")}</select></label><label class="f">Bağlantı<input name="url" value="${esc(w.url||"")}"></label><label class="f">Açıklama<textarea name="not">${esc(w.not||"")}</textarea></label><div class="f">Renk${colorPick("renk",w.renk)}</div><div class="row end"><button class="btn main">Kaydet</button></div></form></aside></div>`}
+function isHafta(w){const t=today(),a=monday(t),z=addD(a,6);const L=S.gorevler.filter(g=>g.is===w.id&&g.tarih>=a&&g.tarih<=z);const d=L.filter(g=>g.done);const m=d.reduce((x,g)=>x+(+g.min||0),0);const nx=S.gorevler.filter(g=>g.is===w.id&&!g.done&&g.tarih>=t).sort((x,y)=>x.tarih<y.tarih?-1:1)[0];
+  return `<div class="card wk-s" style="--c:${col(w)}"><h2>Bu hafta</h2><div class="wk-n"><div><b>${d.length}/${L.length}</b><span>görev</span></div><div><b>${esc(fmtMin(m))}</b><span>çalışma</span></div></div><div class="prog" style="--c:${col(w)}"><i style="width:${L.length?d.length/L.length*100:0}%"></i></div>${nx?`<p class="muted" style="margin:8px 0 0;font-size:13px">Sıradaki: <b style="color:var(--ink)">${esc(nx.ad)}</b> · ${esc(rel(nx.tarih))}</p>`:""}</div>`}
 
 let wk=null;
 function vTakvim(){const t=today();if(!wk)wk=monday(t);const D=[...Array(7)].map((_,i)=>addD(wk,i));
@@ -213,10 +219,11 @@ function vHafta(){const t=today();if(!hw)hw=monday(t);const end=addD(hw,6);
     if(w.id==="arapca"){const A=[...Array(7)].flatMap((_,i)=>arapcaGun(addD(hw,i)));return{w,n:L.length+A.length,d:d+A.filter(x=>x.done).length,m}}
     return{w,n:L.length,d,m}});
   const tot=rows.reduce((a,r)=>a+r.n,0),dn=rows.reduce((a,r)=>a+r.d,0);
-  const miss=G.filter(g=>!g.done&&g.tarih<t);
+  const miss=G.filter(g=>!g.done&&g.tarih<t);const totM=rows.reduce((a,r)=>a+r.m,0);const top=rows.filter(r=>r.d).sort((a,b)=>b.d-a.d||b.m-a.m)[0];
   return band("hafta",`${esc(fmtS(hw))} – ${esc(fmtS(end))} · ${tot?`${dn}/${tot} görev tamamlandı`:"Bu hafta görev planlanmamış"}`)+`<div class="wrap">
   <div class="wk-nav"><button type="button" class="btn" data-act="hw" data-n="-7" aria-label="Önceki hafta">‹</button><b>${esc(fmtS(hw))} – ${esc(fmtS(end))}</b><button type="button" class="btn" data-act="hw" data-n="7" aria-label="Sonraki hafta">›</button>${hw!==monday(t)?`<button type="button" class="btn quiet" data-act="hw" data-n="0">Bu hafta</button>`:""}</div>
-  <div class="card"><h2>İş iş ilerleme</h2><table class="wtab"><thead><tr><th>İş</th><th>İlerleme</th><th>Görev</th><th>Süre</th></tr></thead><tbody>${rows.map(r=>`<tr><td><a href="#is-${esc(r.w.id)}" style="color:inherit;text-decoration:none;font-weight:700"><span class="dot" style="--c:${col(r.w)}"></span> ${esc(r.w.ad)}</a></td><td><div class="prog" style="--c:${col(r.w)}"><i style="width:${r.n?r.d/r.n*100:0}%"></i></div></td><td class="n">${r.d}/${r.n}</td><td class="n">${r.m?`${Math.floor(r.m/60)?Math.floor(r.m/60)+" sa ":""}${r.m%60?r.m%60+" dk":""}`:"–"}</td></tr>`).join("")}</tbody></table></div>
+  <div class="minis"><div class="mini"><span>Haftalık toplam süre</span><b>${esc(fmtMin(totM))}</b></div><div class="mini"><span>Tamamlanan görev</span><b>${dn}<small>/${tot}</small></b></div><div class="mini"><span>En aktif iş</span><b>${top?`<span class="dot" style="--c:${col(top.w)}"></span> ${esc(top.w.ad)}`:"–"}</b></div></div>
+  <div class="card"><h2>İş iş ilerleme</h2><table class="wtab"><thead><tr><th>İş</th><th>İlerleme</th><th>Görev</th><th>Süre</th></tr></thead><tbody>${rows.map(r=>`<tr><td><a href="#is-${esc(r.w.id)}" style="color:inherit;text-decoration:none;font-weight:700"><span class="dot" style="--c:${col(r.w)}"></span> ${esc(r.w.ad)}</a></td><td><div class="prog" style="--c:${col(r.w)}"><i style="width:${r.n?r.d/r.n*100:0}%"></i></div></td><td class="n">${r.d}/${r.n}</td><td class="n">${esc(fmtMin(r.m))}</td></tr>`).join("")}</tbody></table></div>
   <div class="card"><h2>Aksayanlar <small>${miss.length}</small></h2>${miss.length?`<ul class="list">${miss.map(g=>gRow(g,{is:1,tarih:1,tasi:1})).join("")}</ul>`:`<div class="empty">Bu hafta geride kalan görev yok.</div>`}</div></div>`}
 
 let aq="",ay="";
@@ -269,13 +276,15 @@ document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="is-not"){const w=isBy(t.dataset.is);if(w){w.defter=t.value;clearTimeout(qT);qT=setTimeout(save,500)}}
   if(t.id==="a-q"){aq=t.value;clearTimeout(qT);qT=setTimeout(()=>{const p=t.selectionStart;render();const n=$("a-q");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}},250)}});
 document.addEventListener("click",e=>{
-  const op=e.target.closest(".it-op");if(op){const id=op.dataset.op;OPN.has(id)?OPN.delete(id):OPN.add(id);hl=null;render();return}
+  const op=e.target.closest("[data-op]");if(op&&!op.disabled){const id=op.dataset.op;OPN.has(id)?OPN.delete(id):OPN.add(id);hl=null;render();return}
   const pf=e.target.closest("[data-pf]");if(pf){planF=pf.dataset.pf;render();return}
   const a=e.target.closest("[data-act]");
   if(!e.target.closest("#acc")){const mm=$("acc-menu");if(mm)mm.hidden=true}
   if(e.target.closest("#acc-me")){const mm=$("acc-menu");mm.hidden=!mm.hidden;$("acc-me").setAttribute("aria-expanded",!mm.hidden);return}
   if(!a)return;const act=a.dataset.act;
   if(act==="cikis"){logout();return}
+  if(act==="ayar"){const d=$("drw");if(d){d.hidden=false;requestAnimationFrame(()=>d.classList.add("on"));const i=d.querySelector("input");if(i)i.focus()}return}
+  if(act==="ayarkapat"){closeDrw();return}
   if(act==="ekle"){openAdd(a.dataset.tarih);return}
   if(act==="wk"){const n=+a.dataset.n;wk=n?addD(wk,n):monday(today());render();return}
   if(act==="hw"){const n=+a.dataset.n;hw=n?addD(hw,n):monday(today());render();return}
@@ -299,8 +308,9 @@ function openAdd(tarih){closeAdd();const act=S.isler.filter(w=>w.durum!=="bitti"
    <div class="row"><label class="f">İş<select name="is">${act.map(w=>`<option value="${esc(w.id)}" ${w.id===sel?"selected":""}>${esc(w.ad)}</option>`).join("")}</select></label><label class="f">Tarih<input type="date" name="tarih" value="${tarih||today()}"></label><label class="f" style="flex:0 1 100px">Süre (dk)<input type="number" name="min" min="0" step="5"></label></div>
    <div class="row end"><button type="button" class="btn quiet" data-x>Vazgeç</button><button class="btn main">Ekle</button></div></form>`;
   document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))closeAdd()});d.querySelector("input").focus()}
+function closeDrw(){const d=$("drw");if(d){d.classList.remove("on");setTimeout(()=>{d.hidden=true},200)}}
 function closeAdd(){const d=$("dlg");if(d)d.remove()}
-addEventListener("keydown",e=>{if(e.key==="Escape"){closeAdd();const p=$("rd-pop");if(p)p.hidden=true}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeAdd();closeDrw();const p=$("rd-pop");if(p)p.hidden=true}});
 $("add-b").onclick=()=>openAdd();
 
 // --- Giriş
