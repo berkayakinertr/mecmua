@@ -553,6 +553,20 @@ details>summary.btn{display:inline-flex;list-style:none}details>summary.btn::-we
 .kpan .kr:has(.kat-sel){grid-template-columns:44px minmax(0,1fr) auto 120px auto auto}
 @media (max-width:760px){.kpan .kr:has(.kat-sel){grid-template-columns:32px minmax(0,1fr) auto}.ka:has(.kat-sel){flex-direction:column;align-items:flex-end}}
 
+/* Sürüm 10: güfteler */
+.guf-l{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer}
+.guf-l i{font-style:normal;font-weight:500;color:var(--faint)}
+.guf-l:hover{text-decoration:underline}
+.guf{white-space:pre-line;font-family:Newsreader,Georgia,serif;font-size:19px;line-height:1.75;color:var(--ink);overflow:auto}
+.guf-p textarea{font-family:Newsreader,Georgia,serif;font-size:17px;line-height:1.6;min-height:320px}
+.guf-ls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.guf-ls li+li{border-top:1px solid var(--line)}
+.guf-ls button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 2px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.guf-ls button span{font-weight:600}
+.guf-ls button small{color:var(--faint);white-space:nowrap}
+.guf-ls button:hover span{color:var(--acc)}
+@media (min-width:769px){.guf-p{width:440px}}
+
 </style>
 </head>
 <body>
@@ -637,7 +651,7 @@ function seed(){if(user&&!isOwner(user))return seedBos();const t=today();return{
   ],
   gorevler:[]}}
 let S=null;
-function load(){try{S=JSON.parse(ls.get(VK)||"null")}catch(e){S=null}if(!S||!Array.isArray(S.isler))S=seed();S.hedefler=S.hedefler||[];S.gorevler=S.gorevler||[];S.kitaplar=S.kitaplar||[];S.kategoriler=S.kategoriler||[];S.belgeler=S.belgeler||[];S.mig=S.mig||{};S.gorevler.forEach(g=>{if(!g.durum)g.durum=g.done?"bitti":"yapilacak"})}
+function load(){try{S=JSON.parse(ls.get(VK)||"null")}catch(e){S=null}if(!S||!Array.isArray(S.isler))S=seed();S.hedefler=S.hedefler||[];S.gorevler=S.gorevler||[];S.kitaplar=S.kitaplar||[];S.kategoriler=S.kategoriler||[];S.gufte=S.gufte||{};S.belgeler=S.belgeler||[];S.mig=S.mig||{};S.gorevler.forEach(g=>{if(!g.durum)g.durum=g.done?"bitti":"yapilacak"})}
 let pushT=null;
 function save(){ls.set(VK,JSON.stringify(S));ls.set(TK,String(Date.now()));clearTimeout(pushT);pushT=setTimeout(push,1200)}
 const isBy=id=>S.isler.find(w=>w.id===id);
@@ -718,10 +732,24 @@ function band(k,extra,wide){const p=PAGES[k];return `<section class="band"><div 
 
 // Görev satırı (açılır, alt çalışmalı)
 const OPN=new Set();let hl=null;
+// --- Güfteler (Meşk eserleri): S.gufte = {eser adı: metin}
+const nrm=t=>String(t||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f'’]/g,"").replace(/[^a-z0-9çğışöü ]/g," ").replace(/\s+/g," ").trim();
+const eserParca=ad=>ad.replace(/\s*\([^)]*\)\s*/g," ").split(" + ").map(p=>p.replace(/[…]+/g,"").trim()).filter(Boolean);
+function eserler(){const B=[];(S.gorevler||[]).forEach(g=>{if(g.is!=="mesk"||/haftal|aşama|tekrar/i.test(g.ad))return;eserParca(g.ad).forEach(b=>{if(!B.includes(b))B.push(b)})});
+  return B.filter(b=>!B.some(o=>o!==b&&o.length>b.length&&nrm(o).startsWith(nrm(b))))}
+function eserOf(g){if(g.is!=="mesk")return [];const E=eserler();return eserParca(g.ad).map(b=>{const k=nrm(b);return E.find(e=>nrm(e).startsWith(k))||E.find(e=>k.startsWith(nrm(e)))||null}).filter(Boolean).filter((e,i,a)=>a.indexOf(e)===i)}
+function gufBtn(e,cls){const v=(S.gufte||{})[e];return `<button type="button" class="${cls||"guf-b"}" data-act="gufte" data-e="${esc(e)}"${v?"":` data-bos="1"`}>Güfte${cls?"":""}</button>`}
+function openGufte(e,edit){let d=$("gdrw");if(!d){d=document.createElement("div");d.id="gdrw";d.className="drw";d.hidden=true;document.body.appendChild(d)}
+  const v=(S.gufte||{})[e]||"";const ed=edit||!v;
+  d.innerHTML=`<div class="drw-bg" data-act="gufkapat"></div><aside class="drw-p guf-p" role="dialog" aria-modal="true" aria-labelledby="guf-t"><div class="drw-h"><h2 id="guf-t">${esc(e)}</h2><button type="button" class="btn quiet" data-act="gufkapat" aria-label="Kapat">✕</button></div>
+   ${ed?`<form id="f-gufte" class="drw-f" data-e="${esc(e)}"><label class="f">Güfte<textarea name="t" rows="14" placeholder="Güfteyi buraya yaz ya da yapıştır. Her mısra ayrı satırda.">${esc(v)}</textarea></label><div class="row end">${v?`<button type="button" class="btn quiet" data-act="gufvaz" data-e="${esc(e)}">Vazgeç</button>`:""}<button class="btn main">Kaydet</button></div></form>`
+     :`<div class="guf">${esc(v)}</div><div class="row end" style="margin-top:16px"><button type="button" class="btn" data-act="gufduz" data-e="${esc(e)}">Düzenle</button></div>`}</aside>`;
+  d.hidden=false;requestAnimationFrame(()=>d.classList.add("on"));const t=d.querySelector("textarea");if(t)t.focus();else d.querySelector("[data-act=gufkapat].btn").focus()}
+function closeGufte(){const d=$("gdrw");if(d){d.classList.remove("on");setTimeout(()=>{d.hidden=true},200)}}
 function gRow(g,o){o=o||{};const w=isBy(g.is)||{};const A=g.alt||[];const c=altDone(g);const op=OPN.has(g.id)&&A.length;
   const rows=A.map((a,i)=>`<li class="s${a.done?" done":""}"><label class="ck sm" style="--c:${col(w)}"><input type="checkbox" data-alt="${g.id}|${i}" ${a.done?"checked":""} aria-label="${esc(a.t)} yapıldı"><span></span></label>${a.h?`<a class="sa" ${lnk(a.h)}><b>${esc(a.t)}</b><i aria-hidden="true">${ext(a.h)?"↗":"›"}</i></a>`:`<div class="sa"><b>${esc(a.t)}</b></div>`}</li>`).join("");
   const meta=[o.tarih?esc(rel(g.tarih)):"",g.done&&g.bitis?esc(fmtS(bitGun(g)))+(bitSaat(g)?" "+bitSaat(g):""):""].filter(Boolean).join(" · ");
-  const links=(g.h?`<a ${lnk(g.h)}>Aç ${ext(g.h)?"↗":"→"}</a>`:"")+(g.lk||[]).map(x=>`<a ${lnk(x.h)}>${esc(x.t)} ${ext(x.h)?"↗":"→"}</a>`).join("");
+  const EG=eserOf(g);const links=EG.map(e=>`<button type="button" class="guf-l" data-act="gufte" data-e="${esc(e)}">Güfte${EG.length>1?" · "+esc(e.split(" ").slice(0,2).join(" ")):""}${(S.gufte||{})[e]?"":" <i>(boş)</i>"}</button>`).join("")+(g.h?`<a ${lnk(g.h)}>Aç ${ext(g.h)?"↗":"→"}</a>`:"")+(g.lk||[]).map(x=>`<a ${lnk(x.h)}>${esc(x.t)} ${ext(x.h)?"↗":"→"}</a>`).join("");
   return `<li class="it${g.done?" done":""}${hl===g.id?" hl":""}${op?" open":""}" id="g-${g.id}">
    <label class="ck" style="--c:${col(w)}"><input type="checkbox" data-done="${g.id}" ${g.done?"checked":""} aria-label="${esc(g.ad)} tamamlandı"><span></span></label>
    <div class="it-b"><div class="it-r"><button type="button" class="it-op" data-op="${g.id}" aria-expanded="${!!op}" ${A.length?"":"disabled"}><span class="it-h">${o.is?`<span class="chip" style="color:${col(w)}"><span class="dot" style="--c:${col(w)}"></span>${esc(w.ad||"")}</span>`:""}<b>${esc(g.ad)}</b>${meta?`<small>${meta}</small>`:""}${g.min?`<small class="it-mm">${g.min} dk</small>`:""}</span></button>
@@ -782,7 +810,7 @@ function vIs(){const w=isBy(arg);if(!w)return band("plan")+`<div class="wrap"><d
      <div class="row"><label class="f">Bağlantı<input name="h" placeholder="https:// ya da #is-..."></label><label class="f">Not<input name="not"></label></div>
      <label class="f">Alt çalışmalar (her satıra bir tane; bağlantı için satırın sonuna | ve adres)<textarea name="alt" placeholder="Usûl vurarak oku&#10;Kaydet ve orijinalle kıyasla | https://..."></textarea></label><div class="row end"><button class="btn main">Görevi ekle</button></div></form></details>
     ${past.length?`<details style="margin-top:12px"><summary class="btn quiet">Tamamlananlar (${past.length}) · Arşivde</summary><ul class="list">${past.slice(0,60).map(g=>gRow(g)).join("")}</ul></details>`:""}</div>
-   <div style="display:flex;flex-direction:column;gap:18px">${isHafta(w)}
+   <div style="display:flex;flex-direction:column;gap:18px">${isHafta(w)}${w.id==="mesk"&&eserler().length?`<div class="card guf-c"><h2>Güfteler</h2><ul class="guf-ls">${eserler().map(e=>`<li><button type="button" data-act="gufte" data-e="${esc(e)}"><span>${esc(e)}</span><small>${(S.gufte||{})[e]?"Güfte var":"Henüz eklenmedi"}</small></button></li>`).join("")}</ul></div>`:""}
     <div class="card"><h2>Notlar</h2><label class="f"><span class="muted">Bu işe dair serbest notlar; kendiliğinden kaydedilir.</span><textarea id="is-not" data-is="${esc(w.id)}" rows="8">${esc(w.defter||"")}</textarea></label></div></div></div></div>
   <div class="drw" id="drw" hidden><div class="drw-bg" data-act="ayarkapat"></div><aside class="drw-p" role="dialog" aria-modal="true" aria-labelledby="drw-t"><div class="drw-h"><h2 id="drw-t">${esc(w.ad)} · Ayarlar</h2><button type="button" class="btn quiet" data-act="ayarkapat" aria-label="Kapat">✕</button></div><form id="f-isduz" data-is="${esc(w.id)}" class="drw-f"><label class="f">Ad<input name="ad" value="${esc(w.ad)}" required></label><label class="f">Durum<select name="durum">${Object.entries(DURUM).map(([k,v])=>`<option value="${k}" ${w.durum===k?"selected":""}>${v}</option>`).join("")}</select></label><label class="f">Hedef<select name="hedef"><option value="">Hedefsiz</option>${S.hedefler.filter(h=>!h.bitti||h.id===w.hedef).map(h=>`<option value="${h.id}" ${w.hedef===h.id?"selected":""}>${esc(h.ad)}</option>`).join("")}</select></label><label class="f">Kalıp<select name="kalip">${Object.entries(KALIP).map(([k,v])=>`<option value="${k}" ${w.kalip===k?"selected":""}>${esc(v.ad)}</option>`).join("")}</select></label><label class="f">Bağlantı<input name="url" value="${esc(w.url||"")}"></label><label class="f">Açıklama<textarea name="not">${esc(w.not||"")}</textarea></label><div class="f">Renk${colorPick("renk",w.renk)}</div><div class="row end"><button class="btn main">Kaydet</button></div></form></aside></div>`}
 function isHafta(w){const t=today(),a=monday(t),z=addD(a,6);const L=S.gorevler.filter(g=>g.is===w.id&&g.tarih>=a&&g.tarih<=z);const d=L.filter(g=>g.done);const m=d.reduce((x,g)=>x+(+g.min||0),0);const nx=S.gorevler.filter(g=>g.is===w.id&&!g.done&&g.tarih>=t).sort((x,y)=>x.tarih<y.tarih?-1:1)[0];
@@ -875,6 +903,10 @@ document.addEventListener("click",e=>{
   if(act==="cikis"){logout();return}
   if(act==="ayar"){const d=$("drw");if(d){d.hidden=false;requestAnimationFrame(()=>d.classList.add("on"));const i=d.querySelector("input");if(i)i.focus()}return}
   if(act==="ayarkapat"){closeDrw();return}
+  if(act==="gufte"){openGufte(a.dataset.e);return}
+  if(act==="gufkapat"){closeGufte();return}
+  if(act==="gufduz"){openGufte(a.dataset.e,true);return}
+  if(act==="gufvaz"){openGufte(a.dataset.e);return}
   if(act==="ekle"){openAdd(a.dataset.tarih);return}
   if(act==="wk"){const n=+a.dataset.n;wk=n?addD(wk,n):monday(today());render();return}
   if(act==="hw"){const n=+a.dataset.n;hw=n?addD(hw,n):monday(today());render();return}
@@ -884,6 +916,7 @@ document.addEventListener("click",e=>{
   if(act==="gsil"){if(a.dataset.ok){S.gorevler=S.gorevler.filter(g=>g.id!==a.dataset.id);save();render();toast("Görev silindi")}else{a.dataset.ok="1";a.classList.add("ask");setTimeout(()=>{if(a.isConnected){delete a.dataset.ok;a.classList.remove("ask")}},3000)}return}
 });
 document.addEventListener("submit",e=>{const f=e.target;if(!f.id||!f.id.startsWith("f-")||f.id==="f-giris")return;e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());
+  if(f.id==="f-gufte"){const e=f.dataset.e,t=(d.t||"").replace(/\r/g,"").replace(/\n{3,}/g,"\n\n").trim();S.gufte=S.gufte||{};if(t)S.gufte[e]=t;else delete S.gufte[e];save();render();openGufte(e);toast(t?"Güfte kaydedildi":"Güfte kaldırıldı");return}
   if(f.id==="f-hedef"){S.hedefler.push({id:uid(),ad:d.ad.trim(),tarih:d.tarih||"",not:(d.not||"").trim(),olusma:today()});save();render();toast("Hedef eklendi")}
   if(f.id==="f-is"){const w={id:uid(),ad:d.ad.trim(),kalip:d.kalip,durum:"aktif",renk:d.renk||"turkuaz",hedef:d.hedef||"",url:(d.url||"").trim(),not:(d.not||"").trim(),acik:false,olusma:today()};S.isler.push(w);save();go("is-"+w.id);toast("İş açıldı")}
   if(f.id==="f-isduz"){const w=isBy(f.dataset.is);if(w){Object.assign(w,{ad:d.ad.trim(),durum:d.durum,hedef:d.hedef,kalip:d.kalip,url:(d.url||"").trim(),not:(d.not||"").trim(),renk:d.renk||w.renk});if(w.durum==="bitti"&&!w.bitis)w.bitis=today();save();render();toast("Kaydedildi")}}
@@ -900,7 +933,7 @@ function openAdd(tarih){closeAdd();const act=S.isler.filter(w=>w.durum!=="bitti"
   document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))closeAdd()});d.querySelector("input").focus()}
 function closeDrw(){const d=$("drw");if(d){d.classList.remove("on");setTimeout(()=>{d.hidden=true},200)}}
 function closeAdd(){const d=$("dlg");if(d)d.remove()}
-addEventListener("keydown",e=>{if(e.key==="Escape"){closeAdd();closeDrw();const p=$("rd-pop");if(p)p.hidden=true}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeAdd();closeDrw();closeGufte();const p=$("rd-pop");if(p)p.hidden=true}});
 $("add-b").onclick=()=>openAdd();
 
 // --- Giriş

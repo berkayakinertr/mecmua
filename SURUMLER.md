@@ -1,5 +1,10 @@
 # Sürümler
 
+## Sürüm 10 · 17 Aralık 2026 (güfteler)
+- Meşk görevlerinin bağlantılarına "Güfte" eklendi. Basınca sağdan bir panel açılıyor; güfte varsa okunur yazıyla gösteriliyor, yoksa yazma/yapıştırma kutusu çıkıyor. "Düzenle" ile değiştirilebiliyor.
+- Güfte eser başına bir kez kaydediliyor: aynı eserin bütün görevlerinde (miyan, tamamlama günleri) aynı güfte açılıyor. Bir günde iki eser varsa iki ayrı Güfte düğmesi var.
+- Meşk işinin sayfasında "Güfteler" kartı: 16 eserin listesi ve her birinin güftesi eklendi mi.
+
 ## Sürüm 9 · 17 Aralık 2026
 - Meşk: Mefâtîhu'l-Hüdâ'nın notası değişti. 16 ve 18 Aralık görevlerindeki "Nota" bağlantısı yeni PDF'i (Google Drive) açıyor; makam/usûl bilgisi notaya göre "Rast tevşih / Düyek • Buhûrîzâde Abdülkerîm Efendi" oldu.
 
