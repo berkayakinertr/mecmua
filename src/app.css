@@ -434,7 +434,7 @@ details>summary.btn{display:inline-flex;list-style:none}details>summary.btn::-we
 .wrap.wide,.band-in.wide{max-width:1440px}
 .week{gap:12px}
 @media (min-width:1001px){.week{grid-template-columns:repeat(7,minmax(0,1fr))}}
-.rd-main{grid-template-columns:minmax(0,1fr) 360px}
+@media (min-width:1001px){.rd-main{grid-template-columns:minmax(0,1fr) 360px}}
 /* Görev satırı: sabit yuvalar, satır içi düğmeler */
 .it-min{min-width:40px;text-align:right}
 .it-c{min-width:44px;display:inline-flex;justify-content:flex-end}

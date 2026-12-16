@@ -1,5 +1,12 @@
 # Sürümler
 
+## Sürüm 7 · 16 Aralık 2026 (telefonda belgeler)
+- Düzeltme: Telefonda PDF okuyucu sayfayı sola sıkıştırıp boş bir panel gösteriyordu (Sürüm 5'teki geniş okuyucu kuralı telefon düzenini eziyordu). Geniş düzen artık yalnız 1000 px üstü ekranlarda.
+- Drive'daki bir belge o cihazda ilk kez açılınca "Drive'dan getir" düğmesi çıkıyor; Google izin penceresi düğmeye basınca açılıyor (telefon tarayıcıları kendiliğinden açılan pencereyi engelliyordu). İndirilen PDF o cihazda saklanır.
+- Belge kartında PDF'in yeri: Drive / Yalnız bu cihazda / Başka cihazda.
+- Drive'a yüklenmemiş belgeler varsa o cihazda "Drive'a yükle" uyarısı ve toplu yükleme düğmesi.
+- Yeni PDF seçilir seçilmez Drive izni isteniyor; izin istekleri tek pencerede birleşiyor.
+
 ## Sürüm 6 · 16 Aralık 2026 (Notion'dan taşıma)
 - Meşk: Notion'daki Günlük Meşk Takvimi'nin 31 günü (16 Aralık – 15 Ocak) görev olarak eklendi. Her görevde makam/usûl, dinleme hedefi, notlar, Kayıt ve Nota bağlantıları var; A ve B günlerinde günlük çalışma adımları alt çalışma olarak işaretlenebiliyor (A: 6, B: 5 adım). Tekrar günleri 25 dk.
 - Meşk ve Repertuvar Planı'nın metni (çalışma düzeni, Gemini planına yorumlar, B. Sıtkı Sezgin listesi, yol haritası) Meşk işinin Notlar alanına kondu.

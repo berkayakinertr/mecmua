@@ -38,7 +38,9 @@ const fkey=id=>`${user&&user.uid||"yerel"}:${id}`;
 let gTok=null,gExp=0,gisP=null;
 const driveOn=()=>!!GCID;
 function gisLoad(){return gisP||(gisP=new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const e=document.createElement("script");e.src="https://accounts.google.com/gsi/client";e.onload=ok;e.onerror=()=>{gisP=null;no(new Error("gis"))};document.head.appendChild(e)}))}
-async function driveToken(){if(gTok&&Date.now()<gExp-60000)return gTok;await gisLoad();
+let tokP=null;
+function driveToken(){if(gTok&&Date.now()<gExp-60000)return Promise.resolve(gTok);return tokP||(tokP=tokAl().finally(()=>{tokP=null}))}
+async function tokAl(){await gisLoad();
   return new Promise((ok,no)=>{const c=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:"https://www.googleapis.com/auth/drive.file",login_hint:user&&user.email||"",
     callback:r=>{if(!r||r.error){no(r||{});return}gTok=r.access_token;gExp=Date.now()+(+r.expires_in||3600)*1000;ok(gTok)},error_callback:e=>no(e||{})});c.requestAccessToken({prompt:S.driveOk?"":"consent"})})}
 async function gfetch(url,opt){const t=await driveToken();opt=opt||{};opt.headers=Object.assign({},opt.headers,{Authorization:"Bearer "+t});const r=await fetch(url,opt);if(!r.ok)throw new Error("drive "+r.status);S.driveOk=1;return r}
@@ -53,13 +55,19 @@ async function driveDownload(id){const r=await gfetch(`https://www.googleapis.co
 async function driveDelete(id){try{await gfetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}`,{method:"DELETE"})}catch(e){}}
 async function toDrive(b,file){if(!driveOn())return false;try{b.durumDrive="yukleniyor";render();b.driveId=await driveUpload(file,b.ad);b.kaynak="drive";delete b.durumDrive;save();render();return true}
   catch(e){delete b.durumDrive;b.kaynak="yerel";save();render();toast("Drive'a yüklenemedi; PDF bu cihazda duruyor");return false}}
-async function getPdf(b){let f=await IDB.get(fkey(b.id));if(f)return f;if(b.driveId&&driveOn()){f=await driveDownload(b.driveId);await IDB.put(fkey(b.id),f);return f}return null}
+const tokOk=()=>!!gTok&&Date.now()<gExp-60000;
+// izin penceresi yalnız kullanıcı bir düğmeye bastığında açılır (telefon tarayıcıları kendiliğinden açılan pencereyi engeller)
+async function getPdf(b,izin){let f=await IDB.get(fkey(b.id));if(f)return f;if(b.driveId&&driveOn()){if(!izin&&!tokOk())return "izin";f=await driveDownload(b.driveId);await IDB.put(fkey(b.id),f);HERE.add(b.id);return f}return null}
+// bu cihazda kayıtlı PDF'ler (Drive'a yüklenmemiş belgelerin nerede durduğunu göstermek için)
+let HERE=new Set(),hereT=0;
+async function scanHere(){if(Date.now()-hereT<1500)return;hereT=Date.now();const n=new Set();for(const b of S.belgeler||[]){if(await IDB.get(fkey(b.id)))n.add(b.id)}
+  const ch=[...n].join()!==[...HERE].join();HERE=n;if(ch&&route==="okuma")render()}
 
 // --- Yükleme
-async function addFiles(files,o){o=o||{};const L=[...files].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
+async function addFiles(files,o){o=o||{};if(driveOn())driveToken().catch(()=>{});const L=[...files].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
   if(!L.length){toast("Yalnız PDF dosyaları yüklenebilir");return}
   for(const f of L){const b={id:uid(),ad:f.name.replace(/\.pdf$/i,""),tur:o.tur||"Makale",yazar:"",kaynak:"yerel",driveId:"",boyut:f.size,sayfaSay:0,kalinan:1,durum:"sirada",eklenme:nowISO(),bitis:"",kitap:o.kitap||"",isaretler:[]};
-    await IDB.put(fkey(b.id),f);S.belgeler.unshift(b);if(o.kitap){const k=kBy(o.kitap);if(k)k.belge=b.id}save();render();toast(`${b.ad} yüklendi`);toDrive(b,f)}}
+    await IDB.put(fkey(b.id),f);HERE.add(b.id);S.belgeler.unshift(b);if(o.kitap){const k=kBy(o.kitap);if(k)k.belge=b.id}save();render();toast(`${b.ad} yüklendi`);toDrive(b,f)}}
 
 // --- Okumalarım sayfası
 let okTab="kitap",okF="hepsi",okQ="",okOpen=null;
@@ -94,12 +102,13 @@ function vOkuma(){migrate();const K=S.kitaplar||[],B=S.belgeler||[];const q=okQ.
         <span class="ka">${b?`<a class="btn quiet" href="#oku-${esc(b.id)}" title="PDF'i aç">PDF</a>`:`<label class="btn quiet" title="Bu kitaba PDF ekle">+ PDF<input type="file" accept="application/pdf" hidden data-up-kitap="${esc(k.id)}"></label>`}</span></div>`}).join("")}</div></details>`}).join("")}
     <details style="margin-top:12px"><summary class="btn">Kitap ekle</summary><form id="f-kitap" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"><div class="row"><label class="f" style="flex-basis:100%">Kitap<input name="ad" required></label><label class="f">Yazar<input name="yazar"></label><label class="f">Aşama<select name="asama">${[1,2,3,4,5].map(i=>`<option value="${i}">${i}. Aşama</option>`).join("")}<option value="0">Diğer</option></select></label><label class="f">Tür<input name="tur" list="turler" placeholder="Ana liste"></label><label class="f">Plan başı<input name="ps" type="date"></label><label class="f">Plan sonu<input name="pe" type="date"></label></div><datalist id="turler">${["Ana liste","Tekrar","Şiir","Başvuru eseri","Roman / anlatı"].map(t=>`<option value="${t}">`).join("")}</datalist><div class="row end"><button class="btn main">Kitabı ekle</button></div></form></details></div>`}
   else{const L=B.filter(b=>m(b.ad)||m(b.yazar)||m(b.tur)||(b.isaretler||[]).some(x=>m(x.not)||m(x.metin)));
-    body=`${driveOn()?"":`<div class="note">PDF'ler şimdilik <b>bu cihazda</b> saklanıyor; notların ve çizimlerin ise hesabına kaydediliyor. Google Drive bağlantısı kurulunca PDF'ler Drive'ındaki "Mecmûa" klasörüne yüklenir ve bütün cihazlarından açılır.</div>`}
+    const yerel=B.filter(b=>b.kaynak!=="drive"&&!b.durumDrive&&HERE.has(b.id));setTimeout(scanHere,0);if(driveOn())gisLoad().catch(()=>{});
+    body=`${driveOn()&&yerel.length?`<div class="note" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">${yerel.length} belge yalnız bu cihazda duruyor. Telefonundan ve diğer cihazlarından açabilmek için Google Drive'a yükle.</span><button type="button" class="btn main" data-act="bdriveall">Drive'a yükle</button></div>`:""}${driveOn()?"":`<div class="note">PDF'ler şimdilik <b>bu cihazda</b> saklanıyor; notların ve çizimlerin ise hesabına kaydediliyor. Google Drive bağlantısı kurulunca PDF'ler Drive'ındaki "Mecmûa" klasörüne yüklenir ve bütün cihazlarından açılır.</div>`}
     <label class="drop" id="drop"><input type="file" accept="application/pdf" multiple hidden id="up-belge"><span class="drop-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></span><span class="drop-t"><b>PDF yükle</b><span>Sürükleyip bırak ya da seç: makale, kitap, ders notu</span></span><span class="btn main drop-b">Dosya seç</span></label>
     <div class="docs">${L.length?L.map(b=>{const pct=b.sayfaSay?Math.round((b.kalinan||1)/b.sayfaSay*100):0;const n=(b.isaretler||[]).length;const k=b.kitap&&kBy(b.kitap);
       return `<div class="doc"><button type="button" class="doc-more" data-act="bmenu" data-id="${esc(b.id)}" aria-label="Belge seçenekleri" aria-haspopup="true" aria-expanded="false">···</button><div class="doc-menu" id="bm-${esc(b.id)}" hidden><button type="button" data-act="bduz" data-id="${esc(b.id)}">Düzenle</button>${driveOn()&&b.kaynak!=="drive"?`<button type="button" data-act="bdrive" data-id="${esc(b.id)}">Drive'a yükle</button>`:""}<button type="button" class="warn" data-act="bsil" data-id="${esc(b.id)}">Sil</button></div><a class="doc-a" href="#oku-${esc(b.id)}"><span class="doc-ic" aria-hidden="true">PDF</span><span class="doc-t"><b>${esc(b.ad)}</b><small>${esc(b.tur||"")}${b.yazar?" · "+esc(b.yazar):""}${k?" · "+esc(k.ad):""}</small></span></a>
        <div class="prog"><i style="width:${pct}%"></i></div>
-       <div class="doc-m"><small>${b.sayfaSay?`s. ${b.kalinan||1}/${b.sayfaSay}`:"Henüz açılmadı"} · ${n} işaret · ${esc(sz(b.boyut||0))} · ${b.durumDrive?"Drive'a yükleniyor…":b.kaynak==="drive"?"Drive":"Bu cihaz"}</small>${bSel(b)}</div>
+       <div class="doc-m"><small>${b.sayfaSay?`s. ${b.kalinan||1}/${b.sayfaSay}`:"Henüz açılmadı"} · ${n} işaret · ${esc(sz(b.boyut||0))} · ${b.durumDrive?"Drive'a yükleniyor…":b.kaynak==="drive"?"Drive":HERE.has(b.id)?"Yalnız bu cihazda":"Başka cihazda"}</small>${bSel(b)}</div>
        <form class="f-belge doc-f" id="bf-${esc(b.id)}" hidden data-id="${esc(b.id)}" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><label class="f">Ad<input name="ad" value="${esc(b.ad)}" required></label><label class="f">Yazar<input name="yazar" value="${esc(b.yazar||"")}"></label><label class="f">Tür<select name="tur">${BTUR.map(t=>`<option ${b.tur===t?"selected":""}>${t}</option>`).join("")}</select></label><label class="f">Okuma planındaki kitap<select name="kitap"><option value="">Yok</option>${(S.kitaplar||[]).map(x=>`<option value="${esc(x.id)}" ${b.kitap===x.id?"selected":""}>${esc(x.ad)}</option>`).join("")}</select></label>
         <div class="row end"><button type="button" class="btn quiet" data-act="bduz" data-id="${esc(b.id)}">Vazgeç</button><button class="btn main">Kaydet</button></div></form></div>`}).join(""):`<div class="empty">${q?"Aramaya uyan belge yok.":"Henüz belge yok. Okuyacağın makaleleri ve kitapları PDF olarak yükle."}</div>`}</div>`}
   return band("okuma",`${K.length?`${dn}/${K.length} kitap okundu · `:""}${B.length} belge`)+`<div class="wrap">${head}${body}</div>`}
@@ -124,6 +133,8 @@ document.addEventListener("click",e=>{const ot=e.target.closest("[data-ot]");if(
   if(a.dataset.act==="bduz"){const f=$("bf-"+a.dataset.id);if(f){f.hidden=!f.hidden;if(!f.hidden){const i=f.querySelector("input");if(i)i.focus()}}const m=$("bm-"+a.dataset.id);if(m)m.hidden=true;return}
   if(a.dataset.act==="bsil"){const b=bBy(a.dataset.id);if(!b)return;if(!a.dataset.ok){a.dataset.ok="1";a.textContent="Silmek için tekrar bas";e.stopPropagation();setTimeout(()=>{if(a.isConnected){delete a.dataset.ok;a.textContent="Sil"}},3000);return}
     S.belgeler=S.belgeler.filter(x=>x.id!==b.id);(S.kitaplar||[]).forEach(k=>{if(k.belge===b.id)k.belge=""});IDB.del(fkey(b.id));if(b.driveId)driveDelete(b.driveId);save();render();toast("Belge silindi")}
+  if(a.dataset.act==="bdriveall"){const L=(S.belgeler||[]).filter(b=>b.kaynak!=="drive"&&HERE.has(b.id));a.disabled=true;
+    driveToken().then(async()=>{let n=0;for(const b of L){const f=await IDB.get(fkey(b.id));if(f&&await toDrive(b,f))n++}toast(n?`${n} belge Drive'a yüklendi`:"Yüklenemedi")}).catch(()=>{a.disabled=false;toast("Drive izni alınamadı")})}
   if(a.dataset.act==="bdrive"){const b=bBy(a.dataset.id);if(b)IDB.get(fkey(b.id)).then(f=>{if(f)toDrive(b,f);else toast("PDF bu cihazda yok")})}});
 document.addEventListener("submit",e=>{const f=e.target;
   if(f.id==="f-kitap"){e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const K=S.kitaplar;const as=+d.asama||0;const mx=K.filter(k=>k.asama===as).reduce((x,k)=>Math.max(x,+k.sira||0),0);
@@ -154,10 +165,14 @@ function vOku(){const b=bBy(arg);if(!b)return `<div class="wrap"><div class="emp
 async function okuInit(id,focus){const b=bBy(id);if(!b)return;R.b=b;R.focus=focus||null;R.pages=[];if(R.io)R.io.disconnect();
   const msg=t=>{const e=$("rd-msg");if(e)e.innerHTML=t};drawSide();
   let lib;try{lib=await pdfLoad()}catch(e){msg("PDF okuyucu yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.");return}
-  let f=null;try{f=await getPdf(b)}catch(e){}
+  if(driveOn()&&b.driveId)gisLoad().catch(()=>{});
+  let f=null,hata=false;try{f=await getPdf(b)}catch(e){hata=true}
   if(R.b!==b)return;
-  if(!f){msg(`<b>Bu PDF bu cihazda yok.</b><br>${b.kaynak==="drive"?"Drive'dan indirilemedi; bağlantını kontrol et.":"PDF yüklendiği cihazda saklanıyor."} Dosya sende varsa buradan yeniden seçebilirsin; notların ve çizimlerin korunur.<br><label class="btn" style="margin-top:10px">PDF seç<input type="file" accept="application/pdf" hidden id="rd-re"></label>`);
-    const i=$("rd-re");if(i)i.onchange=async()=>{const x=i.files[0];if(!x)return;await IDB.put(fkey(b.id),x);if(driveOn()&&!b.driveId)toDrive(b,x);okuInit(b.id)};return}
+  if(f==="izin"||(!f&&b.driveId&&hata)){msg(`<b>Bu PDF Google Drive'ında.</b><br>${hata?"Drive'dan indirilemedi. Bağlantını kontrol edip yeniden dene.":"Bu cihazda ilk kez açıyorsun; Drive'dan indirmek için Google hesabına izin vermen gerekiyor."}<br><button type="button" class="btn main" id="rd-drive" style="margin-top:10px">Drive'dan getir</button>`);
+    const d=$("rd-drive");if(d)d.onclick=async()=>{d.disabled=true;d.textContent="İndiriliyor…";try{const x=await getPdf(b,true);if(x&&x!=="izin"){okuInit(b.id,focus);return}}catch(e){}
+      d.disabled=false;d.textContent="Yeniden dene";toast("Drive'a bağlanılamadı. Açılan Google penceresinde izin verdiğinden emin ol.")};return}
+  if(!f){msg(`<b>Bu PDF bu cihazda yok.</b><br>PDF, yüklendiği cihazda duruyor ve Google Drive'a yüklenmemiş. O cihazda Okumalarım › Belgeler'de belgenin <b>···</b> menüsünden <b>Drive'a yükle</b>'yi seç; sonra her cihazdan açılır.<br>Dosya bu cihazda da varsa buradan seçebilirsin; notların ve çizimlerin korunur.<br><label class="btn" style="margin-top:10px">PDF seç<input type="file" accept="application/pdf" hidden id="rd-re"></label>`);
+    const i=$("rd-re");if(i)i.onchange=async()=>{const x=i.files[0];if(!x)return;await IDB.put(fkey(b.id),x);HERE.add(b.id);if(driveOn()&&!b.driveId)toDrive(b,x);okuInit(b.id)};return}
   try{R.doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise}catch(e){msg("PDF açılamadı; dosya bozuk olabilir.");return}
   if(R.b!==b)return;
   if(b.sayfaSay!==R.doc.numPages){b.sayfaSay=R.doc.numPages;save()}
