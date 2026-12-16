@@ -9,7 +9,12 @@ const kBy=id=>(S.kitaplar||[]).find(k=>k.id===id);
 const bBy=id=>(S.belgeler||[]).find(b=>b.id===id);
 
 // --- Notion'daki okuma planı sahibin alanına bir kez aktarılır
-function migrate(){migKaplan();migNotion()}
+function migrate(){migKaplan();migNotion();migNota1()}
+// 17 Aralık: Mefâtîhu'l-Hüdâ'nın notası değişti (Buhûrîzâde Abdülkerîm Efendi, Düyek)
+function migNota1(){if(!user||!isOwner(user)||!S||(S.mig||{}).nota1)return;let n=0;
+  (S.gorevler||[]).forEach(g=>{(g.lk||[]).forEach(l=>{if(/yedinota\.com\/nota\/12661/.test(l.h||"")){l.h="https://drive.google.com/file/d/17hDyRtgzZqe6LSn_ohhPDhX1lxJobdEH/view";n++;
+    g.not=(g.not||"").replace("Rast (Rehâvî) / Fahte (notada Sofyan) • Itrî","Rast tevşih / Düyek • Buhûrîzâde Abdülkerîm Efendi (yeni nota)")}})});
+  S.mig.nota1=today();if(n)save()}
 function migKaplan(){if(!user||!isOwner(user)||!S||S.mig.kaplan||!KAPLAN.length)return;
   S.kitaplar=KAPLAN.map((b,i)=>({id:"kp"+i,sira:b[0],ad:b[1],yazar:b[2],asama:b[3],tur:b[4],ps:b[5],pe:b[6],not:b[7],durum:"sirada",sayfa:0,kalan:0,baslama:"",bitis:"",belge:""}));
   S.mig.kaplan=today();save()}

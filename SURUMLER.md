@@ -1,5 +1,8 @@
 # Sürümler
 
+## Sürüm 9 · 17 Aralık 2026
+- Meşk: Mefâtîhu'l-Hüdâ'nın notası değişti. 16 ve 18 Aralık görevlerindeki "Nota" bağlantısı yeni PDF'i (Google Drive) açıyor; makam/usûl bilgisi notaya göre "Rast tevşih / Düyek • Buhûrîzâde Abdülkerîm Efendi" oldu.
+
 ## Sürüm 8 · 16 Aralık 2026 (kategori kutucukları)
 - Belgeler: makaleler kategorilere ayrılıyor. Her kategori renkli bir kutucuk: adı, baş harfi, belge sayısı, okunan sayısı ve ilerleme çubuğu. Kutucuğa basınca altında o kategorinin belgeleri açılıyor; tekrar basınca kapanıyor.
 - "Yeni kategori" kutucuğundan ad ve renk seçilerek kategori ekleniyor. Açık kategorinin "Düzenle" düğmesinden ad ve renk değişiyor ya da kategori siliniyor (içindekiler Kategorisiz'e geçer, hiçbir belge silinmez).
