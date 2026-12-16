@@ -1,5 +1,12 @@
 # Sürümler
 
+## Sürüm 8 · 16 Aralık 2026 (kategori kutucukları)
+- Belgeler: makaleler kategorilere ayrılıyor. Her kategori renkli bir kutucuk: adı, baş harfi, belge sayısı, okunan sayısı ve ilerleme çubuğu. Kutucuğa basınca altında o kategorinin belgeleri açılıyor; tekrar basınca kapanıyor.
+- "Yeni kategori" kutucuğundan ad ve renk seçilerek kategori ekleniyor. Açık kategorinin "Düzenle" düğmesinden ad ve renk değişiyor ya da kategori siliniyor (içindekiler Kategorisiz'e geçer, hiçbir belge silinmez).
+- Bir kategori açıkken yüklenen PDF doğrudan o kategoriye giriyor. Belgenin ··· › Düzenle formunda kategori seçilebiliyor. "Bütün belgeler" listesinde her belgenin kategorisi renkli etiketle görünüyor.
+- Kitaplar: Okuma planı Aşamalar ve Kategoriler olarak iki türlü kutucukla gösteriliyor. Aşamalar görünümünde 1–5. aşamalar kutucuk oldu. Kategoriler görünümünde kendi kategorilerini açıp her kitabın satırındaki seçiciden kategorisini değiştirebiliyorsun; Kitap ekle formunda da kategori var.
+- Telefonda kutucuklar iki sütun (çok dar ekranda tek sütun).
+
 ## Sürüm 7 · 16 Aralık 2026 (telefonda belgeler)
 - Düzeltme: Telefonda PDF okuyucu sayfayı sola sıkıştırıp boş bir panel gösteriyordu (Sürüm 5'teki geniş okuyucu kuralı telefon düzenini eziyordu). Geniş düzen artık yalnız 1000 px üstü ekranlarda.
 - Drive'daki bir belge o cihazda ilk kez açılınca "Drive'dan getir" düğmesi çıkıyor; Google izin penceresi düğmeye basınca açılıyor (telefon tarayıcıları kendiliğinden açılan pencereyi engelliyordu). İndirilen PDF o cihazda saklanır.
