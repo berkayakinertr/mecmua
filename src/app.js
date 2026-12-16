@@ -47,9 +47,9 @@ function seed(){if(user&&!isOwner(user))return seedBos();const t=today();return{
   hedefler:[],
   isler:[
     {id:"arapca",ad:"Arapça",kalip:"dis",durum:"aktif",renk:"zumrut",hedef:"",url:SILSILE,acik:false,olusma:t,not:"Silsiletü'l-Lisan: Temhîdî ve Mübtedi kitapları; kelime, metin, dil bilgisi, ödev programı.",tasinacak:""},
-    {id:"mesk",ad:"Meşk",kalip:"program",durum:"aktif",renk:"bordo",hedef:"",url:"",acik:false,olusma:t,not:"Bekir Sıtkı Sezgin eserleri ve tevşihlerin ezberi. A günü tevşih, B günü B. Sıtkı Sezgin üslûbu, Pazar tekrar.",tasinacak:"Notion'daki Meşk ve Repertuvar Planı ile Günlük Meşk Takvimi (16 Aralık – 15 Ocak) bir sonraki sürümde buraya taşınacak."},
-    {id:"okuma",ad:"Okuma",kalip:"okuma",durum:"aktif",renk:"lacivert",hedef:"",url:"",acik:false,olusma:t,not:"Yusuf Kaplan'ın 100 kitap listesi. Günde 25 dakika, Pazar telafi, tek seferde tek kitap.",tasinacak:"Notion'daki Okuma Listesi, Kitaplar ve Kitap Notlarım tabloları sonraki sürümlerde buraya taşınacak."},
-    {id:"classroom",ad:"Classroom",kalip:"odev",durum:"aktif",renk:"kehribar",hedef:"",url:"https://classroom.google.com/",acik:false,olusma:t,not:"Google Classroom'daki ödevlerin takibi: ders, son tarih, durum.",tasinacak:"Notion'daki Classroom Ödevleri tablosu sonraki sürümlerde buraya taşınacak."}
+    {id:"mesk",ad:"Meşk",kalip:"program",durum:"aktif",renk:"bordo",hedef:"",url:"",acik:false,olusma:t,not:"Bekir Sıtkı Sezgin eserleri ve tevşihlerin ezberi. A günü tevşih, B günü B. Sıtkı Sezgin üslûbu, Pazar tekrar.",tasinacak:""},
+    {id:"okuma",ad:"Okuma",kalip:"okuma",durum:"aktif",renk:"lacivert",hedef:"",url:"",acik:false,olusma:t,not:"Yusuf Kaplan'ın 100 kitap listesi. Günde 25 dakika, Pazar telafi, tek seferde tek kitap.",tasinacak:""},
+    {id:"classroom",ad:"Classroom",kalip:"odev",durum:"aktif",renk:"kehribar",hedef:"",url:"https://classroom.google.com/",acik:false,olusma:t,not:"Google Classroom'daki ödevlerin takibi: ders, son tarih, durum.",tasinacak:""}
   ],
   gorevler:[]}}
 let S=null;
@@ -137,7 +137,7 @@ const OPN=new Set();let hl=null;
 function gRow(g,o){o=o||{};const w=isBy(g.is)||{};const A=g.alt||[];const c=altDone(g);const op=OPN.has(g.id)&&A.length;
   const rows=A.map((a,i)=>`<li class="s${a.done?" done":""}"><label class="ck sm" style="--c:${col(w)}"><input type="checkbox" data-alt="${g.id}|${i}" ${a.done?"checked":""} aria-label="${esc(a.t)} yapıldı"><span></span></label>${a.h?`<a class="sa" ${lnk(a.h)}><b>${esc(a.t)}</b><i aria-hidden="true">${ext(a.h)?"↗":"›"}</i></a>`:`<div class="sa"><b>${esc(a.t)}</b></div>`}</li>`).join("");
   const meta=[o.tarih?esc(rel(g.tarih)):"",g.done&&g.bitis?esc(fmtS(bitGun(g)))+(bitSaat(g)?" "+bitSaat(g):""):""].filter(Boolean).join(" · ");
-  const links=g.h?`<a ${lnk(g.h)}>Aç ${ext(g.h)?"↗":"→"}</a>`:"";
+  const links=(g.h?`<a ${lnk(g.h)}>Aç ${ext(g.h)?"↗":"→"}</a>`:"")+(g.lk||[]).map(x=>`<a ${lnk(x.h)}>${esc(x.t)} ${ext(x.h)?"↗":"→"}</a>`).join("");
   return `<li class="it${g.done?" done":""}${hl===g.id?" hl":""}${op?" open":""}" id="g-${g.id}">
    <label class="ck" style="--c:${col(w)}"><input type="checkbox" data-done="${g.id}" ${g.done?"checked":""} aria-label="${esc(g.ad)} tamamlandı"><span></span></label>
    <div class="it-b"><div class="it-r"><button type="button" class="it-op" data-op="${g.id}" aria-expanded="${!!op}" ${A.length?"":"disabled"}><span class="it-h">${o.is?`<span class="chip" style="color:${col(w)}"><span class="dot" style="--c:${col(w)}"></span>${esc(w.ad||"")}</span>`:""}<b>${esc(g.ad)}</b>${meta?`<small>${meta}</small>`:""}${g.min?`<small class="it-mm">${g.min} dk</small>`:""}</span></button>

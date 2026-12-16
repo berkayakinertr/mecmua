@@ -1,5 +1,12 @@
 # Sürümler
 
+## Sürüm 6 · 16 Aralık 2026 (Notion'dan taşıma)
+- Meşk: Notion'daki Günlük Meşk Takvimi'nin 31 günü (16 Aralık – 15 Ocak) görev olarak eklendi. Her görevde makam/usûl, dinleme hedefi, notlar, Kayıt ve Nota bağlantıları var; A ve B günlerinde günlük çalışma adımları alt çalışma olarak işaretlenebiliyor (A: 6, B: 5 adım). Tekrar günleri 25 dk.
+- Meşk ve Repertuvar Planı'nın metni (çalışma düzeni, Gemini planına yorumlar, B. Sıtkı Sezgin listesi, yol haritası) Meşk işinin Notlar alanına kondu.
+- Classroom: Notion'daki 8 ödev son tarihleri ve Classroom bağlantılarıyla eklendi. Teslim edilen ve notlananlar (4) Arşiv'de; "3 التدريبات العامة ٢" teslim edilmedi olarak geciken görevlerde.
+- "İçerik taşınacak" notları kaldırıldı. Okuma planı zaten Okumalarım'daydı; Kitap Notlarım tablosu boştu.
+- Aktarım yalnız sahibin alanında, bir kez yapılır; aynı görev ikinci kez eklenmez.
+
 ## Sürüm 5 · 16 Aralık 2026 (Gemini incelemesi)
 - Genişlik: Takvim en fazla 1440 px'e yayılıyor (7 sütun, 12 px aralık); PDF okuyucuda sayfa en fazla 780 px, notlar paneli 360 px. Diğer sayfalar 1180 px.
 - Görev satırı: "Sil" satırın sağında, üzerine gelince beliren çöp kutusu (iki dokunuşla siler); "Bugüne al" durum seçicinin solunda; süre ve sayaç sabit yuvalarda, satırlar hizalı.

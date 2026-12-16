@@ -1,5 +1,6 @@
 // ===== Okumalarım: kitap planı, PDF belgeleri, okuyucu (çizme ve not) =====
 const KAPLAN=/*__KAPLAN__*/[];
+const NOTION=/*__NOTION__*/null;
 const KD={sirada:"Sırada",okunuyor:"Okunuyor",bitti:"Bitti"};
 const BTUR=["Makale","Kitap","Ders notu","Diğer"];
 const RENKLER=[["sari","#facc15","Sarı"],["yesil","#4ade80","Yeşil"],["mavi","#60a5fa","Mavi"],["pembe","#f472b6","Pembe"]];
@@ -8,9 +9,24 @@ const kBy=id=>(S.kitaplar||[]).find(k=>k.id===id);
 const bBy=id=>(S.belgeler||[]).find(b=>b.id===id);
 
 // --- Notion'daki okuma planı sahibin alanına bir kez aktarılır
-function migrate(){if(!user||!isOwner(user)||!S||S.mig.kaplan||!KAPLAN.length)return;
+function migrate(){migKaplan();migNotion()}
+function migKaplan(){if(!user||!isOwner(user)||!S||S.mig.kaplan||!KAPLAN.length)return;
   S.kitaplar=KAPLAN.map((b,i)=>({id:"kp"+i,sira:b[0],ad:b[1],yazar:b[2],asama:b[3],tur:b[4],ps:b[5],pe:b[6],not:b[7],durum:"sirada",sayfa:0,kalan:0,baslama:"",bitis:"",belge:""}));
   S.mig.kaplan=today();save()}
+// Notion'daki Meşk planı, Günlük Meşk Takvimi ve Classroom Ödevleri (yalnız sahip, bir kez)
+function migNotion(){if(!user||!isOwner(user)||!S||S.mig.notion||!NOTION)return;
+  const is=(id,ad,yeni)=>{let w=S.isler.find(x=>x.id===id)||S.isler.find(x=>(x.ad||"").toLocaleLowerCase("tr")===ad.toLocaleLowerCase("tr"));if(!w){w=Object.assign({id,ad,durum:"aktif",hedef:"",acik:false,olusma:today(),not:"",tasinacak:""},yeni);S.isler.push(w)}w.tasinacak="";return w};
+  const var_=(wid,ad,t)=>S.gorevler.some(g=>g.is===wid&&g.ad===ad&&g.tarih===t);
+  const m=is("mesk","Meşk",{kalip:"program",renk:"bordo",url:""});
+  if(!(m.defter||"").trim())m.defter=NOTION.plan;else if(!m.defter.includes("Meşk ve Repertuvar Planı"))m.defter=NOTION.plan+"\n\n"+m.defter;
+  const AL={A:"A günü · Tevşih",B:"B günü · B. Sıtkı Sezgin",T:"Tekrar"};
+  NOTION.mesk.forEach(([t,a,ad,mu,h,nt,k,n])=>{if(var_(m.id,ad,t))return;const lk=[];if(k)lk.push({t:"Kayıt",h:k});if(n)lk.push({t:"Nota",h:n});
+    S.gorevler.push({id:uid(),is:m.id,ad,tarih:t,min:a==="T"?25:50,h:"",lk,not:[AL[a],mu,h,nt].filter(Boolean).join(" · "),alt:(NOTION.meskAlt[a]||[]).map(x=>({t:x,h:"",done:false})),done:false,durum:"yapilacak"})});
+  const c=is("classroom","Classroom",{kalip:"odev",renk:"kehribar",url:"https://classroom.google.com/"});
+  NOTION.classroom.forEach(([ad,t,d,nt,u])=>{if(var_(c.id,ad,t))return;const bit=d==="notlandi"||d==="teslim";
+    S.gorevler.push({id:uid(),is:c.id,ad,tarih:t,min:0,h:"",lk:[{t:"Classroom'da aç",h:u}],not:nt,alt:[],done:bit,durum:bit?"bitti":"yapilacak",bitis:bit?t:""})});
+  const o=S.isler.find(x=>x.id==="okuma");if(o)o.tasinacak="";
+  S.mig.notion=today();save()}
 
 // --- Bu cihazdaki PDF deposu (IndexedDB)
 const IDB={p:null,open(){return this.p||(this.p=new Promise((ok,no)=>{try{const r=indexedDB.open("mecmua-pdf",1);r.onupgradeneeded=()=>r.result.createObjectStore("dosya");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
