@@ -546,3 +546,4 @@ details>summary.btn{display:inline-flex;list-style:none}details>summary.btn::-we
 .guf-ls button small{color:var(--faint);white-space:nowrap}
 .guf-ls button:hover span{color:var(--acc)}
 @media (min-width:769px){.guf-p{width:440px}}
+#kisi-root .arc-it{flex-wrap:wrap;align-items:center}#kisi-root .arc-it>span{min-width:0;overflow-wrap:anywhere}

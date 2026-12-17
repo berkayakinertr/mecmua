@@ -1,5 +1,10 @@
 # Sürümler
 
+## Sürüm 11 · 17 Aralık 2026 (şifre sıfırlama)
+- Kişiler: her davetli kişinin yanına "Şifre sıfırlama bağlantısı gönder" düğmesi eklendi. Basınca o kişinin e-postasına Firebase'den şifre belirleme bağlantısı gidiyor; düğme "Gönderildi" oluyor.
+- Hesap bulunamazsa ya da çok fazla deneme yapıldıysa ne yapılacağı ayrıca yazıyor.
+- Telefonda kişi satırı alt satıra kayıyor; e-posta ve düğmeler taşmıyor.
+
 ## Sürüm 10 · 17 Aralık 2026 (güfteler)
 - Meşk görevlerinin bağlantılarına "Güfte" eklendi. Basınca sağdan bir panel açılıyor; güfte varsa okunur yazıyla gösteriliyor, yoksa yazma/yapıştırma kutusu çıkıyor. "Düzenle" ile değiştirilebiliyor.
 - Güfte eser başına bir kez kaydediliyor: aynı eserin bütün görevlerinde (miyan, tamamlama günleri) aynı güfte açılıyor. Bir günde iki eser varsa iki ayrı Güfte düğmesi var.
