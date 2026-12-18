@@ -126,7 +126,8 @@ a{color:var(--acc)}
 .sa i{font-style:normal;font-weight:700;color:var(--acc)}
 a.sa:hover{background:var(--accbg)}
 .s.done .sa b{text-decoration:line-through;color:var(--muted)}
-.ext{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.ext{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line);color:var(--ink)}
+.ext a{text-decoration:none;color:inherit;min-width:0}.ext>span{color:var(--muted)}.ext.done b{text-decoration:line-through;color:var(--muted)}
 .ext:first-child{border-top:0}
 .ext b{font:600 14.5px var(--ui)}.ext small{display:block;color:var(--muted);font-size:12.5px}
 .ext:hover b{color:var(--acc)}
@@ -547,3 +548,13 @@ details>summary.btn{display:inline-flex;list-style:none}details>summary.btn::-we
 .guf-ls button:hover span{color:var(--acc)}
 @media (min-width:769px){.guf-p{width:440px}}
 #kisi-root .arc-it{flex-wrap:wrap;align-items:center}#kisi-root .arc-it>span{min-width:0;overflow-wrap:anywhere}
+
+/* Sürüm 12: Takvim'de plan ekle ve gün değiştirme */
+.day-h .day-add{font:700 12px var(--ui);padding:3px 8px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.day-h .day-add:hover{background:var(--bg)}
+.dt{grid-template-columns:auto minmax(0,1fr) auto}
+.mv{position:relative;display:inline-flex;align-self:start}
+.mv button{border:0;background:none;color:var(--muted);font:700 14px/1 var(--ui);padding:2px 4px;border-radius:6px;cursor:pointer}
+.mv button:hover,.mv button:focus-visible{color:var(--acc);background:var(--card)}
+.mv-in{position:absolute;right:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.mv-in.on{position:static;width:auto;height:auto;opacity:1;pointer-events:auto;font-size:12px}

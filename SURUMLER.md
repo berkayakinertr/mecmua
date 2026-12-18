@@ -1,5 +1,10 @@
 # Sürümler
 
+## Sürüm 12 · 18 Aralık 2026 (Arapça'yı buradan yönetme)
+- Arapça görevleri artık Mecmûa'dan da işaretlenebiliyor (Bugün, Takvim, Arapça iş sayfası). İşaret Silsiletü'l-Lisan'daki planına da yazılıyor; ders görevlerinde bütün adımlar birlikte işaretleniyor.
+- Takvim'de her görevin yanında ⇄ düğmesi: basınca tarih seçici açılıyor, seçilen güne taşınıyor. Kendi görevlerinde de, Arapça görevlerinde de çalışıyor.
+- Takvim'de her günün başında "+ Plan ekle" düğmesi: o günün tarihiyle Hızlı ekle açılıyor. İş olarak Arapça seçilirse görev Silsile'deki Arapça planına ekleniyor.
+
 ## Sürüm 11 · 17 Aralık 2026 (şifre sıfırlama)
 - Kişiler: her davetli kişinin yanına "Şifre sıfırlama bağlantısı gönder" düğmesi eklendi. Basınca o kişinin e-postasına Firebase'den şifre belirleme bağlantısı gidiyor; düğme "Gönderildi" oluyor.
 - Hesap bulunamazsa ya da çok fazla deneme yapıldıysa ne yapılacağı ayrıca yazıyor.

@@ -76,7 +76,20 @@ function arapcaGun(d){const p=arapca();if(!p)return[];const D=p.days.find(x=>x.d
     if(i.kind==="ders"){t=`${BN[i.b]||""} · ${i.no}. ders`;const s=i.steps?Object.keys(i.steps):[];if(s.length)t+=` (${s.filter(k=>i.steps[k]).length}/${s.length} adım)`}
     else if(i.kind==="calisma"){const s=ST[i.act];t=`${s?s[0]:"Çalışma"} · ${BN[i.b]||""} ${i.no}. ders`;if(s)h=s[1](i.b)(i.no)}
     else{t=i.text||"Görev";if(i.href&&i.href.startsWith("#"))h=i.href}
-    return{t,done:!!i.done,min:i.min||0,h:SILSILE+h}})}
+    return{id:i.id,t,done:!!i.done,min:i.min||0,h:SILSILE+h}})}
+// Arapça planına yazma: önce bu cihazdaki kopya, sonra Silsile'nin bulut belgesi (users/{uid}) güncellenir.
+// Değişiklik buluttaki en güncel kopyaya yeniden uygulanır; Silsile açıldığında oradan okur.
+async function arYaz(fn,ok){const p=arapca();if(!p)return;if(fn(p)===false)return;ls.set(AK,JSON.stringify(p));render();
+  if(!user||!db)return;try{const ref=db.collection("users").doc(user.uid);const r=await ref.get();if(!r.exists){toast("Silsile'de kayıt bulunamadı; değişiklik yalnız burada kaldı");return}
+    const doc=r.data()||{};const data=Object.assign({},doc.data||{});let c=null;try{c=JSON.parse(data["arapca-planim"]||"null")}catch(e){}
+    if(c&&Array.isArray(c.days)){if(fn(c)===false)return}else c=p;
+    data["arapca-planim"]=JSON.stringify(c);await ref.set(Object.assign({},doc,{data,updated:Date.now()}));ls.set(AK,data["arapca-planim"]);if(ok)toast(ok)}
+  catch(e){toast("Silsiletü'l-Lisan'a kaydedilemedi; bağlantıyı kontrol et")}}
+function arItem(p,id){for(const D of p.days){const i=D.items.findIndex(x=>x.id===id);if(i>-1)return{D,i,it:D.items[i]}}return null}
+function arGunu(p,date){let D=p.days.find(x=>x.date===date);if(!D){D={id:uid(),date,title:"",items:[]};p.days.push(D)}return D}
+function arDone(id,v){arYaz(p=>{const f=arItem(p,id);if(!f)return false;f.it.done=v;if(f.it.steps)Object.keys(f.it.steps).forEach(k=>f.it.steps[k]=v)},v?"Arapça görev tamamlandı":"")}
+function arTasi(id,date){arYaz(p=>{const f=arItem(p,id);if(!f)return false;if(f.D.date===date)return false;f.D.items.splice(f.i,1);arGunu(p,date).items.push(f.it)},`Arapça görev ${rel(date)} gününe taşındı`)}
+function arEkle(date,text,min){const id="mc"+uid();arYaz(p=>{const D=arGunu(p,date);if(D.items.some(x=>x.id===id))return false;D.items.push({id,kind:"konu",text,min,done:false})},`Arapça planına eklendi · ${rel(date)}`)}
 
 // --- Firebase
 let auth=null,db=null,user=null,known=false;
@@ -158,7 +171,7 @@ function gRow(g,o){o=o||{};const w=isBy(g.is)||{};const A=g.alt||[];const c=altD
     <span class="it-x">${o.tasi?`<button type="button" class="it-bg" data-act="bugune" data-id="${g.id}">Bugüne al</button>`:""}${stSel(g)}<small class="it-min">${g.min?g.min+" dk":""}</small><span class="it-c">${A.length?`<button type="button" class="cnt${c===A.length?" ok":""}" data-op="${g.id}" aria-expanded="${!!op}" aria-label="Alt çalışmalar ${c}/${A.length}">${c}/${A.length}<i aria-hidden="true">▾</i></button>`:""}</span>${o.sil?`<button type="button" class="it-del" data-act="gsil" data-id="${g.id}" aria-label="Görevi sil: ${esc(g.ad)}" title="Sil"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg><span>Emin misin?</span></button>`:""}</span></div>
    ${g.not?`<p>${esc(g.not)}</p>`:""}${links?`<div class="it-ln">${links}</div>`:""}
    ${op?`<div class="sub"><ul class="sub-l">${rows}</ul></div>`:""}</div></li>`}
-function extRows(L){return L.map(x=>`<a class="ext" href="${esc(x.h)}" target="_blank" rel="noopener"><span class="${x.done?"ok":"dot"}" style="--c:${RENK.zumrut}">${x.done?"✓":""}</span><span><b>${esc(x.t)}</b>${x.min?`<small>${x.min} dk</small>`:""}</span><span aria-hidden="true">↗</span></a>`).join("")}
+function extRows(L){const c=col(isBy("arapca")||{renk:"zumrut"});return L.map(x=>`<div class="ext${x.done?" done":""}"><label class="ck sm" style="--c:${c}"><input type="checkbox" data-ardone="${esc(x.id)}" ${x.done?"checked":""} aria-label="${esc(x.t)} tamamlandı"><span></span></label><a href="${esc(x.h)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b>${x.min?`<small>${x.min} dk</small>`:""}</a><span aria-hidden="true">↗</span></div>`).join("")}
 
 function vBugun(){const t=today();const u=user;
   const L=S.gorevler.filter(g=>g.tarih===t);const late=S.gorevler.filter(g=>!g.done&&g.tarih<t);
@@ -221,11 +234,13 @@ function isHafta(w){const t=today(),a=monday(t),z=addD(a,6);const L=S.gorevler.f
 let wk=null;
 function vTakvim(){const t=today();if(!wk)wk=monday(t);const D=[...Array(7)].map((_,i)=>addD(wk,i));
   const days=D.map(d=>{const G=S.gorevler.filter(g=>g.tarih===d);const ar=arapcaGun(d);const arW=isBy("arapca");
-    return `<div class="day${d===t?" today":""}${d<t?" past":""}"><div class="day-h"><div><b>${esc(WD[P(d).getDay()])}</b> <span>${P(d).getDate()}</span></div><button type="button" data-act="ekle" data-tarih="${d}" aria-label="${esc(fmt(d))} gününe görev ekle">+</button></div>
-     ${G.map(g=>{const w=isBy(g.is)||{};return `<div class="dt${g.done?" done":""}" style="--c:${col(w)}"><label class="ck sm" style="--c:${col(w)}"><input type="checkbox" data-done="${g.id}" ${g.done?"checked":""} aria-label="${esc(g.ad)} tamamlandı"><span></span></label><a href="#gorev-${g.id}">${esc(g.ad)}<small>${esc(w.ad||"")}${(g.alt||[]).length?` · ${altDone(g)}/${g.alt.length}`:""}</small></a></div>`}).join("")}
-     ${arW&&arW.durum!=="bitti"?ar.map(x=>`<div class="dt ro${x.done?" done":""}" style="--c:${col(arW)}"><a href="${esc(x.h)}" target="_blank" rel="noopener">${esc(x.t)}<small>Arapça · Silsiletü'l-Lisan ↗</small></a></div>`).join(""):""}</div>`}).join("");
+    return `<div class="day${d===t?" today":""}${d<t?" past":""}"><div class="day-h"><div><b>${esc(WD[P(d).getDay()])}</b> <span>${P(d).getDate()}</span></div><button type="button" class="day-add" data-act="ekle" data-tarih="${d}" aria-label="${esc(fmt(d))} gününe plan ekle">+ Plan ekle</button></div>
+     ${G.map(g=>{const w=isBy(g.is)||{};return `<div class="dt${g.done?" done":""}" style="--c:${col(w)}"><label class="ck sm" style="--c:${col(w)}"><input type="checkbox" data-done="${g.id}" ${g.done?"checked":""} aria-label="${esc(g.ad)} tamamlandı"><span></span></label><a href="#gorev-${g.id}">${esc(g.ad)}<small>${esc(w.ad||"")}${(g.alt||[]).length?` · ${altDone(g)}/${g.alt.length}`:""}</small></a>${mvBtn("g",g.id,d,g.ad)}</div>`}).join("")}
+     ${arW&&arW.durum!=="bitti"?ar.map(x=>`<div class="dt${x.done?" done":""}" style="--c:${col(arW)}"><label class="ck sm" style="--c:${col(arW)}"><input type="checkbox" data-ardone="${esc(x.id)}" ${x.done?"checked":""} aria-label="${esc(x.t)} tamamlandı"><span></span></label><a href="${esc(x.h)}" target="_blank" rel="noopener">${esc(x.t)}<small>Arapça · Silsiletü'l-Lisan ↗</small></a>${mvBtn("a",x.id,d,x.t)}</div>`).join(""):""}</div>`}).join("");
   return band("takvim")+`<div class="wrap wide"><div class="wk-nav"><button type="button" class="btn" data-act="wk" data-n="-7" aria-label="Önceki hafta">‹</button><b>${esc(fmtS(D[0]))} – ${esc(fmtS(D[6]))} ${P(D[6]).getFullYear()}</b><button type="button" class="btn" data-act="wk" data-n="7" aria-label="Sonraki hafta">›</button>${wk!==monday(t)?`<button type="button" class="btn quiet" data-act="wk" data-n="0">Bu hafta</button>`:""}</div><div class="week">${days}</div></div>`}
 
+// Takvim: görevin gününü değiştir (kendi görevleri ve Arapça)
+function mvBtn(k,id,d,ad){return `<span class="mv"><button type="button" data-act="mv" aria-label="Gününü değiştir: ${esc(ad)}" title="Gününü değiştir">⇄</button><input type="date" class="mv-in" data-mv="${k}|${esc(id)}" value="${d}" aria-label="Yeni gün: ${esc(ad)}" tabindex="-1"></span>`}
 let hw=null;
 function hDots(w){const t=today();const GN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];return [...Array(7)].map((_,i)=>{const d=addD(hw,i);let L=S.gorevler.filter(g=>g.is===w.id&&g.tarih===d);let n=L.length,dn=L.filter(g=>g.done).length;
   if(w.id==="arapca"){const A=arapcaGun(d);n+=A.length;dn+=A.filter(x=>x.done).length}
@@ -288,6 +303,8 @@ function toast(t){let e=$("toast");if(!e){e=document.createElement("div");e.id="
 function setDone(id,v){const g=gBy(id);if(!g)return;setDurum(g,v?"bitti":"yapilacak");save();render();if(v)toast("Tamamlandı · Arşiv'e geçti")}
 document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset.done){setDone(t.dataset.done,t.checked);return}
+  if(t.dataset.ardone){arDone(t.dataset.ardone,t.checked);return}
+  if(t.dataset.mv){const [k,id]=t.dataset.mv.split("|"),d=t.value;if(!d)return;if(k==="a")arTasi(id,d);else{const g=gBy(id);if(g&&g.tarih!==d){g.tarih=d;save();render();toast(`${rel(d)} gününe taşındı`)}}return}
   if(t.dataset.alt){const [id,i]=t.dataset.alt.split("|");const g=gBy(id);if(!g)return;g.alt[+i].done=t.checked;const all=g.alt.every(a=>a.done),any=g.alt.some(a=>a.done);if(all&&!g.done){setDurum(g,"bitti");toast("Tamamlandı · Arşiv'e geçti")}else if(!all){if(g.done){g.done=false;g.bitis=""}g.durum=any?"devam":(g.durum==="bitti"?"yapilacak":g.durum)}save();render();return}
   if(t.dataset.st){const g=gBy(t.dataset.st);if(!g)return;setDurum(g,t.value);save();render();if(t.value==="bitti")toast("Tamamlandı · Arşiv'e geçti");return}
   if(t.id==="a-y"){ay=t.value;render()}});
@@ -310,6 +327,7 @@ document.addEventListener("click",e=>{
   if(act==="gufduz"){openGufte(a.dataset.e,true);return}
   if(act==="gufvaz"){openGufte(a.dataset.e);return}
   if(act==="ekle"){openAdd(a.dataset.tarih);return}
+  if(act==="mv"){const i=a.parentNode.querySelector(".mv-in");try{i.showPicker()}catch(x){i.classList.add("on");i.focus()}return}
   if(act==="wk"){const n=+a.dataset.n;wk=n?addD(wk,n):monday(today());render();return}
   if(act==="hw"){const n=+a.dataset.n;hw=n?addD(hw,n):monday(today());render();return}
   if(act==="geri"){const g=gBy(a.dataset.id);if(g){setDurum(g,"devam");save();render();toast("Görev geri alındı")}return}
@@ -325,7 +343,7 @@ document.addEventListener("submit",e=>{const f=e.target;if(!f.id||!f.id.startsWi
   if(f.id==="f-gorev"){const n=Math.max(1,Math.min(120,+d.kac||1)),step=+d.tekrar||0;const alt=(d.alt||"").split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{const [t,h]=s.split("|").map(x=>x.trim());return{t,h:h||"",done:false}});
     for(let i=0;i<(step?n:1);i++)S.gorevler.push({id:uid(),is:f.dataset.is,ad:d.ad.trim(),tarih:addD(d.tarih,i*step),min:+d.min||0,h:(d.h||"").trim(),not:(d.not||"").trim(),alt:alt.map(a=>({...a})),done:false,durum:"yapilacak"});
     ls.set(LK,f.dataset.is);save();render();toast(step&&n>1?`${n} görev eklendi`:"Görev eklendi")}
-  if(f.id==="f-hizli"){const t=(d.ad||"").trim();if(!t)return;S.gorevler.push({id:uid(),is:d.is,ad:t,tarih:d.tarih||today(),min:+d.min||0,h:"",not:"",alt:[],done:false,durum:"yapilacak"});ls.set(LK,d.is);save();closeAdd();render();toast(`${(isBy(d.is)||{}).ad||""} işine eklendi · ${rel(d.tarih||today())}`)}
+  if(f.id==="f-hizli"){const t=(d.ad||"").trim();if(!t)return;if(d.is==="arapca"&&arapca()){arEkle(d.tarih||today(),t,+d.min||0);ls.set(LK,d.is);closeAdd();return}S.gorevler.push({id:uid(),is:d.is,ad:t,tarih:d.tarih||today(),min:+d.min||0,h:"",not:"",alt:[],done:false,durum:"yapilacak"});ls.set(LK,d.is);save();closeAdd();render();toast(`${(isBy(d.is)||{}).ad||""} işine eklendi · ${rel(d.tarih||today())}`)}
 });
 // Hızlı ekle
 function openAdd(tarih){closeAdd();const act=S.isler.filter(w=>w.durum!=="bitti");const last=ls.get(LK);const sel=act.some(w=>w.id===last)?last:(act[0]||{}).id;
