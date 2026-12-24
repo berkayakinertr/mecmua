@@ -748,3 +748,64 @@ body.ara-on{overflow:hidden}
 .sil-onay p{margin:0;font:500 13.5px/1.5 var(--ui);color:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.sil{color:#f97066}}
 :root[data-theme="dark"] .btn.sil{color:#f97066}
+
+/* ===== Sürüm 14 · sıcak defter görünümü ===== */
+body{background:var(--bg)}
+.nav{background:color-mix(in srgb,var(--surf) 90%,transparent);border-bottom-color:var(--line)}
+.card{border-color:var(--line);box-shadow:none}
+.band{background:var(--surf)}
+/* Günün sözü */
+.hero{align-items:flex-start}
+.hero-l{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hero-e{margin:0;display:flex;flex-direction:column;gap:3px}
+.hero-e blockquote{margin:0;font:italic 400 15.5px/1.5 var(--disp);color:var(--muted);text-wrap:pretty}
+.hero-e figcaption{font:500 12px var(--ui);color:var(--faint)}
+/* Görev grupları: kutu yerine ince çizgi ve ferah boşluk */
+.grp-h{background:none;border-radius:0;padding:18px 2px 8px;margin:0;font:600 16px var(--disp)}
+.grp:first-child .grp-h,.card>.grp-h:first-child{padding-top:2px}
+.grp-h small{font-weight:500;color:var(--faint)}
+.it{padding:14px 2px;border-top:1px solid var(--line);border-inline-start-width:0}
+.it.hl{border-inline-start:3px solid var(--acc);padding-inline:10px;border-radius:0 8px 8px 0}
+.st{background-color:var(--chip)}
+/* Görev bağlantıları: hap yerine ince metin bağlantıları */
+.it-ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0;margin-top:6px}
+.it-ln a,.it-ln button{padding:2px 0;border:0;border-radius:0;background:none;font:500 12.5px var(--ui);color:var(--muted);text-decoration:none;cursor:pointer}
+.it-ln a:hover,.it-ln button:hover{color:var(--acc);text-decoration:underline;text-underline-offset:3px;border:0}
+.it-ln>*+*::before{content:"·";display:inline-block;margin:0 8px;color:var(--faint);text-decoration:none}
+.it-ln small{color:var(--faint);font-weight:500}
+@media (max-width:768px){.it-ln a,.it-ln button{padding:8px 0;font-size:13px}}
+/* Odak düğmesi masaüstünde de görünür (soluk), üzerine gelince belirginleşir */
+.it-play{opacity:.5}
+.it:hover .it-play,.it:focus-within .it-play,.it-play.on,.it-play:focus-visible{opacity:1}
+/* Bekleyen görevler: kapalı gelen sakin şerit */
+.late{padding:0}
+.late>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 20px;list-style:none;cursor:pointer;font:500 14px var(--ui);color:var(--muted)}
+.late>summary::-webkit-details-marker{display:none}
+.late-s b{color:var(--ink);font-weight:600}
+.late-i{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 13px var(--ui);color:var(--acc)}
+.late-i::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.late[open] .late-i::after{transform:rotate(-135deg) translateY(-1px)}
+.late[open]>summary{border-bottom:1px solid var(--line)}
+.late>.list{padding:0 20px 8px}
+.late>.list>.it:first-child{border-top:0}
+.late>summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:18px}
+/* Boş durumlar: kesikli çerçeve yerine yumuşak zemin */
+.empty{border:0;background:color-mix(in srgb,var(--chip) 70%,transparent)}
+/* Takvim: tek çizgi, nefes alan gün sütunları */
+.day{gap:2px;padding:12px 12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surf);box-shadow:none}
+.day.today{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));box-shadow:none;background:color-mix(in srgb,var(--accbg) 45%,var(--surf))}
+.day.past{background:color-mix(in srgb,var(--surf) 55%,var(--bg))}
+.day-h{padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.day-h b{font:600 15px var(--disp)}
+.day-h .day-add{border-color:var(--line);color:var(--muted);font-weight:600}
+.day-h .day-add:hover{color:var(--acc);background:var(--accbg)}
+.dt{padding:8px 2px 8px 10px;border-radius:0;background:none;border-left:2px solid var(--c);line-height:1.4}
+.dt+.dt{margin-top:4px}
+.dt a,.dt span{font-weight:500}
+/* Okuma planı aşama kartları: sıcak kâğıtta daha yumuşak gradyan */
+.kc{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 11%,var(--surf)) 0%,var(--surf) 70%);border-color:color-mix(in srgb,var(--c) 32%,var(--line))}
+.kc-g{opacity:.75}
+/* Okuma kartı bağlantıları (Sürüm 12'den kalan alt çizgi düzeltmesi) */
+a.ext{text-decoration:none;color:var(--ink)}
+a.ext:hover b{color:var(--acc)}
+a.ext small{display:block;color:var(--muted)}

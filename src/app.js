@@ -37,7 +37,8 @@ const KALIP={
   odev:{ad:"Ödev ve teslim",d:"Ödevler, son tarihler, durum."},
   serbest:{ad:"Serbest",d:"Notlar, bağlantılar, görevler."}
 };
-const RENK={zumrut:"#059669",lacivert:"#2563eb",bordo:"#9f1d35",mor:"#7c3aed",kehribar:"#d97706",turkuaz:"#0891b2",gul:"#db2777",gri:"#64748b"};
+// Sürüm 14: sıcak kâğıt paletine uygun, daha ağırbaşlı tonlar
+const RENK={zumrut:"#2f7d5b",lacivert:"#3a5a9b",bordo:"#8e2b3c",mor:"#6e4f9e",kehribar:"#b06f17",turkuaz:"#2a7d8a",gul:"#ad4a70",gri:"#7a7268"};
 const DURUM={aktif:"Aktif",beklemede:"Beklemede",bitti:"Bitti"};
 const col=w=>RENK[w&&w.renk]||RENK.gri;
 
@@ -190,6 +191,20 @@ function ilkRehber(){const isY=!S.isler.length,gorY=!S.gorevler.length;if(!isY&&
   return `<section class="card ilk" aria-labelledby="ilk-h">${ust}<h2 id="ilk-h">İlk görevini ekle</h2>
    <p class="ilk-p"><b>${esc(w.ad)}</b> hazır. Şimdi bugün ya da bu hafta yapacağın ilk şeyi ekle; Bugün ve Takvim sayfaları görevlerle dolacak.</p>
    <div class="row"><button type="button" class="btn main" data-act="ilkgorev" data-id="${esc(w.id)}">İlk görevimi ekle</button><a class="btn quiet" href="#is-${esc(w.id)}">İşin sayfasını aç</a></div></section>`}
+// Günün sözü: güne göre sırayla değişir. Ayet metinleri meâldir; Mesnevî beyti Türkçe tercümedir.
+const SOZLER=[
+ ["Oku! Yaratan Rabbinin adıyla.","Alak, 1 (meâl)"],
+ ["De ki: Hiç bilenlerle bilmeyenler bir olur mu?","Zümer, 9 (meâl)"],
+ ["Rabbim, ilmimi artır.","Tâhâ, 114 (meâl)"],
+ ["İlim ilim bilmektir, ilim kendin bilmektir; / Sen kendini bilmezsin, bu nice okumaktır?","Yunus Emre"],
+ ["Söz ola kese savaşı, söz ola kestire başı.","Yunus Emre"],
+ ["Dinle, bu ney nasıl şikâyet ediyor; ayrılıklardan nasıl bahsediyor.","Mevlânâ, Mesnevî (1. beyit, tercüme)"],
+ ["Hoşça bak zâtına kim zübde-i âlemsin sen / Merdüm-i dîde-i ekvân olan âdemsin sen","Şeyh Gâlib"],
+ ["Âyinesi iştir kişinin, lâfa bakılmaz / Şahsın görünür rütbe-i aklı eserinde","Ziya Paşa"]];
+function gununSozu(){const d=P(today());const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);const [m,k]=SOZLER[n%SOZLER.length];
+  return `<figure class="hero-e"><blockquote>${m.split(" / ").map(esc).join("<br>")}</blockquote><figcaption>${esc(k)}</figcaption></figure>`}
+let lateAcik=false;
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("late"))lateAcik=e.target.open},true);
 function vBugun(){const t=today();const u=user;
   const L=S.gorevler.filter(g=>g.tarih===t);const late=S.gorevler.filter(g=>!g.done&&g.tarih<t);
   const ar=arapcaGun(t);const arW=isBy("arapca");
@@ -200,13 +215,13 @@ function vBugun(){const t=today();const u=user;
   const groups=order.map(k=>{const w=isBy(k)||{ad:"Diğer"};const G=by[k];return `<div class="grp"><div class="grp-h"><span class="dot" style="--c:${col(w)}"></span><a href="#is-${esc(k)}">${esc(w.ad)}</a><small>${G.length} açık</small></div><ul class="list">${G.map(g=>gRow(g)).join("")}</ul></div>`}).join("");
   const arBlock=ar.length&&arW&&arW.durum!=="bitti"?`<div class="grp"><div class="grp-h"><span class="dot" style="--c:${col(arW)}"></span><a href="#is-arapca">Arapça</a><small>Silsiletü'l-Lisan Takvim'inden · ${ar.filter(x=>x.done).length}/${ar.length}</small></div>${extRows(ar)}</div>`:"";
   return band("bugun",esc(fmt(t)))+`<div class="wrap">
-  <div class="card hero"><div><div class="hero-g">Hoş geldin, ${esc(String(u&&u.displayName||"Berkay").split(" ")[0])}</div></div>
-   <span class="pill">${dn}/${all} görev · ${S.isler.filter(w=>w.durum==="aktif").length} aktif iş · ${late.length} geciken</span></div>
+  <div class="card hero"><div class="hero-l"><div class="hero-g">Hoş geldin, ${esc(String(u&&u.displayName||"Berkay").split(" ")[0])}</div>${gununSozu()}</div>
+   <span class="pill">${dn}/${all} görev · ${S.isler.filter(w=>w.durum==="aktif").length} aktif iş${late.length?` · ${late.length} bekleyen`:""}</span></div>
   ${ilkRehber()}${devamSerit()}
   ${typeof okBugun==="function"?okBugun():""}
   ${!S.gorevler.length&&!arBlock?"":`<div class="card">${groups||arBlock?groups+arBlock:`<div class="empty">${L.length?"Bugünün görevleri bitti.":"Bugün için görev yok. Sağ üstteki <b>Ekle</b> ile ya da bir işin sayfasından görev ekleyebilirsin."}</div>`}</div>`}
   ${doneT.length?`<details class="card"><summary class="sec-h" style="cursor:pointer;margin:0">Bugün tamamlananlar <small>${doneT.length} · Arşiv'e geçti</small></summary><ul class="list" style="margin-top:8px">${doneT.map(g=>gRow(g,{is:1})).join("")}</ul></details>`:""}
-  ${late.length?`<div class="card"><h2>Geciken görevler <small>${late.length}</small></h2><ul class="list">${late.sort((a,b)=>a.tarih<b.tarih?-1:1).map(g=>gRow(g,{is:1,tarih:1,tasi:1})).join("")}</ul></div>`:""}
+  ${late.length?`<details class="card late"${lateAcik?" open":""}><summary><span class="late-s">Önceki günlerden <b>${late.length} görev</b> bekliyor</span><span class="late-i" aria-hidden="true">İncele</span></summary><ul class="list">${late.sort((a,b)=>a.tarih<b.tarih?-1:1).map(g=>gRow(g,{is:1,tarih:1,tasi:1})).join("")}</ul></details>`:""}
   </div>`}
 
 let planF="aktif";

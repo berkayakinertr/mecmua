@@ -10,13 +10,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap">
 <style>
-/* Mecmûa renkleri: lacivert mürekkep, serin kâğıt (tasarım incelemesine göre güncellendi) */
-:root{--p-bg:#f4f5f7;--p-surf:#ffffff;--p-ink:#171a21;--p-muted:#4b525e;--p-faint:#717885;--p-line:#e0e3e9;--p-chip:#eef0f4;--p-acc:#3346c9;--p-accbg:#e7eafb;--p-deep:#1b2350;--p-grp:#f8f9fb;
-  --st-todo-bg:#eef0f4;--st-todo:#3f4652;--st-prog-bg:#fef3c7;--st-prog:#92400e;--st-done-bg:#e6f4ea;--st-done:#1e5631}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p-bg:#0f1219;--p-surf:#181c26;--p-ink:#f1f3f7;--p-muted:#a6adbb;--p-faint:#767e8f;--p-line:#2a3040;--p-chip:#202532;--p-acc:#8594f2;--p-accbg:rgba(133,148,242,.14);--p-deep:#2a3478;--p-grp:#1e2330;
-  --st-todo-bg:#242936;--st-todo:#c2c8d4;--st-prog-bg:rgba(245,158,11,.16);--st-prog:#fbbf24;--st-done-bg:rgba(34,197,94,.14);--st-done:#4ade80}}
-:root[data-theme="dark"]{--p-grp:#1e2330;--p-bg:#0f1219;--p-surf:#181c26;--p-ink:#f1f3f7;--p-muted:#a6adbb;--p-faint:#767e8f;--p-line:#2a3040;--p-chip:#202532;--p-acc:#8594f2;--p-accbg:rgba(133,148,242,.14);--p-deep:#2a3478;--p-grp:#1e2330;
-  --st-todo-bg:#242936;--st-todo:#c2c8d4;--st-prog-bg:rgba(245,158,11,.16);--st-prog:#fbbf24;--st-done-bg:rgba(34,197,94,.14);--st-done:#4ade80}
+/* Mecmûa renkleri: sıcak kâğıt, ağırbaşlı mürekkep (Sürüm 14) */
+:root{--p-bg:#f7f4ee;--p-surf:#fffdf9;--p-ink:#1f1d1a;--p-muted:#5a544c;--p-faint:#6b645a;--p-line:#e5dfd5;--p-chip:#efeae1;--p-acc:#23345c;--p-accbg:#ebe6dc;--p-deep:#18233d;--p-grp:#f3efe7;
+  --st-todo-bg:#efeae1;--st-todo:#524c44;--st-prog-bg:#f6e7c8;--st-prog:#7a4f12;--st-done-bg:#e1ece4;--st-done:#1f4d36}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p-bg:#141210;--p-surf:#1d1a17;--p-ink:#ece6dc;--p-muted:#a89f93;--p-faint:#958c80;--p-line:#2e2a25;--p-chip:#26221e;--p-acc:#9fb2e6;--p-accbg:rgba(159,178,230,.12);--p-deep:#2a3b68;--p-grp:#1a1714;
+  --st-todo-bg:#26221e;--st-todo:#cfc6b9;--st-prog-bg:rgba(214,158,60,.16);--st-prog:#e5b76a;--st-done-bg:rgba(110,180,135,.14);--st-done:#8fc9a3}}
+:root[data-theme="dark"]{--p-bg:#141210;--p-surf:#1d1a17;--p-ink:#ece6dc;--p-muted:#a89f93;--p-faint:#958c80;--p-line:#2e2a25;--p-chip:#26221e;--p-acc:#9fb2e6;--p-accbg:rgba(159,178,230,.12);--p-deep:#2a3b68;--p-grp:#1a1714;
+  --st-todo-bg:#26221e;--st-todo:#cfc6b9;--st-prog-bg:rgba(214,158,60,.16);--st-prog:#e5b76a;--st-done-bg:rgba(110,180,135,.14);--st-done:#8fc9a3}
 
 /* ===== Mecmûa · görünüm (Silsiletü'l-Lisan ile aynı dil) ===== */
 [hidden]{display:none!important}
@@ -769,6 +769,67 @@ body.ara-on{overflow:hidden}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.sil{color:#f97066}}
 :root[data-theme="dark"] .btn.sil{color:#f97066}
 
+/* ===== Sürüm 14 · sıcak defter görünümü ===== */
+body{background:var(--bg)}
+.nav{background:color-mix(in srgb,var(--surf) 90%,transparent);border-bottom-color:var(--line)}
+.card{border-color:var(--line);box-shadow:none}
+.band{background:var(--surf)}
+/* Günün sözü */
+.hero{align-items:flex-start}
+.hero-l{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hero-e{margin:0;display:flex;flex-direction:column;gap:3px}
+.hero-e blockquote{margin:0;font:italic 400 15.5px/1.5 var(--disp);color:var(--muted);text-wrap:pretty}
+.hero-e figcaption{font:500 12px var(--ui);color:var(--faint)}
+/* Görev grupları: kutu yerine ince çizgi ve ferah boşluk */
+.grp-h{background:none;border-radius:0;padding:18px 2px 8px;margin:0;font:600 16px var(--disp)}
+.grp:first-child .grp-h,.card>.grp-h:first-child{padding-top:2px}
+.grp-h small{font-weight:500;color:var(--faint)}
+.it{padding:14px 2px;border-top:1px solid var(--line);border-inline-start-width:0}
+.it.hl{border-inline-start:3px solid var(--acc);padding-inline:10px;border-radius:0 8px 8px 0}
+.st{background-color:var(--chip)}
+/* Görev bağlantıları: hap yerine ince metin bağlantıları */
+.it-ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0;margin-top:6px}
+.it-ln a,.it-ln button{padding:2px 0;border:0;border-radius:0;background:none;font:500 12.5px var(--ui);color:var(--muted);text-decoration:none;cursor:pointer}
+.it-ln a:hover,.it-ln button:hover{color:var(--acc);text-decoration:underline;text-underline-offset:3px;border:0}
+.it-ln>*+*::before{content:"·";display:inline-block;margin:0 8px;color:var(--faint);text-decoration:none}
+.it-ln small{color:var(--faint);font-weight:500}
+@media (max-width:768px){.it-ln a,.it-ln button{padding:8px 0;font-size:13px}}
+/* Odak düğmesi masaüstünde de görünür (soluk), üzerine gelince belirginleşir */
+.it-play{opacity:.5}
+.it:hover .it-play,.it:focus-within .it-play,.it-play.on,.it-play:focus-visible{opacity:1}
+/* Bekleyen görevler: kapalı gelen sakin şerit */
+.late{padding:0}
+.late>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 20px;list-style:none;cursor:pointer;font:500 14px var(--ui);color:var(--muted)}
+.late>summary::-webkit-details-marker{display:none}
+.late-s b{color:var(--ink);font-weight:600}
+.late-i{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 13px var(--ui);color:var(--acc)}
+.late-i::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.late[open] .late-i::after{transform:rotate(-135deg) translateY(-1px)}
+.late[open]>summary{border-bottom:1px solid var(--line)}
+.late>.list{padding:0 20px 8px}
+.late>.list>.it:first-child{border-top:0}
+.late>summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:18px}
+/* Boş durumlar: kesikli çerçeve yerine yumuşak zemin */
+.empty{border:0;background:color-mix(in srgb,var(--chip) 70%,transparent)}
+/* Takvim: tek çizgi, nefes alan gün sütunları */
+.day{gap:2px;padding:12px 12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surf);box-shadow:none}
+.day.today{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));box-shadow:none;background:color-mix(in srgb,var(--accbg) 45%,var(--surf))}
+.day.past{background:color-mix(in srgb,var(--surf) 55%,var(--bg))}
+.day-h{padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.day-h b{font:600 15px var(--disp)}
+.day-h .day-add{border-color:var(--line);color:var(--muted);font-weight:600}
+.day-h .day-add:hover{color:var(--acc);background:var(--accbg)}
+.dt{padding:8px 2px 8px 10px;border-radius:0;background:none;border-left:2px solid var(--c);line-height:1.4}
+.dt+.dt{margin-top:4px}
+.dt a,.dt span{font-weight:500}
+/* Okuma planı aşama kartları: sıcak kâğıtta daha yumuşak gradyan */
+.kc{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 11%,var(--surf)) 0%,var(--surf) 70%);border-color:color-mix(in srgb,var(--c) 32%,var(--line))}
+.kc-g{opacity:.75}
+/* Okuma kartı bağlantıları (Sürüm 12'den kalan alt çizgi düzeltmesi) */
+a.ext{text-decoration:none;color:var(--ink)}
+a.ext:hover b{color:var(--acc)}
+a.ext small{display:block;color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -839,7 +900,8 @@ const KALIP={
   odev:{ad:"Ödev ve teslim",d:"Ödevler, son tarihler, durum."},
   serbest:{ad:"Serbest",d:"Notlar, bağlantılar, görevler."}
 };
-const RENK={zumrut:"#059669",lacivert:"#2563eb",bordo:"#9f1d35",mor:"#7c3aed",kehribar:"#d97706",turkuaz:"#0891b2",gul:"#db2777",gri:"#64748b"};
+// Sürüm 14: sıcak kâğıt paletine uygun, daha ağırbaşlı tonlar
+const RENK={zumrut:"#2f7d5b",lacivert:"#3a5a9b",bordo:"#8e2b3c",mor:"#6e4f9e",kehribar:"#b06f17",turkuaz:"#2a7d8a",gul:"#ad4a70",gri:"#7a7268"};
 const DURUM={aktif:"Aktif",beklemede:"Beklemede",bitti:"Bitti"};
 const col=w=>RENK[w&&w.renk]||RENK.gri;
 
@@ -992,6 +1054,20 @@ function ilkRehber(){const isY=!S.isler.length,gorY=!S.gorevler.length;if(!isY&&
   return `<section class="card ilk" aria-labelledby="ilk-h">${ust}<h2 id="ilk-h">İlk görevini ekle</h2>
    <p class="ilk-p"><b>${esc(w.ad)}</b> hazır. Şimdi bugün ya da bu hafta yapacağın ilk şeyi ekle; Bugün ve Takvim sayfaları görevlerle dolacak.</p>
    <div class="row"><button type="button" class="btn main" data-act="ilkgorev" data-id="${esc(w.id)}">İlk görevimi ekle</button><a class="btn quiet" href="#is-${esc(w.id)}">İşin sayfasını aç</a></div></section>`}
+// Günün sözü: güne göre sırayla değişir. Ayet metinleri meâldir; Mesnevî beyti Türkçe tercümedir.
+const SOZLER=[
+ ["Oku! Yaratan Rabbinin adıyla.","Alak, 1 (meâl)"],
+ ["De ki: Hiç bilenlerle bilmeyenler bir olur mu?","Zümer, 9 (meâl)"],
+ ["Rabbim, ilmimi artır.","Tâhâ, 114 (meâl)"],
+ ["İlim ilim bilmektir, ilim kendin bilmektir; / Sen kendini bilmezsin, bu nice okumaktır?","Yunus Emre"],
+ ["Söz ola kese savaşı, söz ola kestire başı.","Yunus Emre"],
+ ["Dinle, bu ney nasıl şikâyet ediyor; ayrılıklardan nasıl bahsediyor.","Mevlânâ, Mesnevî (1. beyit, tercüme)"],
+ ["Hoşça bak zâtına kim zübde-i âlemsin sen / Merdüm-i dîde-i ekvân olan âdemsin sen","Şeyh Gâlib"],
+ ["Âyinesi iştir kişinin, lâfa bakılmaz / Şahsın görünür rütbe-i aklı eserinde","Ziya Paşa"]];
+function gununSozu(){const d=P(today());const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);const [m,k]=SOZLER[n%SOZLER.length];
+  return `<figure class="hero-e"><blockquote>${m.split(" / ").map(esc).join("<br>")}</blockquote><figcaption>${esc(k)}</figcaption></figure>`}
+let lateAcik=false;
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("late"))lateAcik=e.target.open},true);
 function vBugun(){const t=today();const u=user;
   const L=S.gorevler.filter(g=>g.tarih===t);const late=S.gorevler.filter(g=>!g.done&&g.tarih<t);
   const ar=arapcaGun(t);const arW=isBy("arapca");
@@ -1002,13 +1078,13 @@ function vBugun(){const t=today();const u=user;
   const groups=order.map(k=>{const w=isBy(k)||{ad:"Diğer"};const G=by[k];return `<div class="grp"><div class="grp-h"><span class="dot" style="--c:${col(w)}"></span><a href="#is-${esc(k)}">${esc(w.ad)}</a><small>${G.length} açık</small></div><ul class="list">${G.map(g=>gRow(g)).join("")}</ul></div>`}).join("");
   const arBlock=ar.length&&arW&&arW.durum!=="bitti"?`<div class="grp"><div class="grp-h"><span class="dot" style="--c:${col(arW)}"></span><a href="#is-arapca">Arapça</a><small>Silsiletü'l-Lisan Takvim'inden · ${ar.filter(x=>x.done).length}/${ar.length}</small></div>${extRows(ar)}</div>`:"";
   return band("bugun",esc(fmt(t)))+`<div class="wrap">
-  <div class="card hero"><div><div class="hero-g">Hoş geldin, ${esc(String(u&&u.displayName||"Berkay").split(" ")[0])}</div></div>
-   <span class="pill">${dn}/${all} görev · ${S.isler.filter(w=>w.durum==="aktif").length} aktif iş · ${late.length} geciken</span></div>
+  <div class="card hero"><div class="hero-l"><div class="hero-g">Hoş geldin, ${esc(String(u&&u.displayName||"Berkay").split(" ")[0])}</div>${gununSozu()}</div>
+   <span class="pill">${dn}/${all} görev · ${S.isler.filter(w=>w.durum==="aktif").length} aktif iş${late.length?` · ${late.length} bekleyen`:""}</span></div>
   ${ilkRehber()}${devamSerit()}
   ${typeof okBugun==="function"?okBugun():""}
   ${!S.gorevler.length&&!arBlock?"":`<div class="card">${groups||arBlock?groups+arBlock:`<div class="empty">${L.length?"Bugünün görevleri bitti.":"Bugün için görev yok. Sağ üstteki <b>Ekle</b> ile ya da bir işin sayfasından görev ekleyebilirsin."}</div>`}</div>`}
   ${doneT.length?`<details class="card"><summary class="sec-h" style="cursor:pointer;margin:0">Bugün tamamlananlar <small>${doneT.length} · Arşiv'e geçti</small></summary><ul class="list" style="margin-top:8px">${doneT.map(g=>gRow(g,{is:1})).join("")}</ul></details>`:""}
-  ${late.length?`<div class="card"><h2>Geciken görevler <small>${late.length}</small></h2><ul class="list">${late.sort((a,b)=>a.tarih<b.tarih?-1:1).map(g=>gRow(g,{is:1,tarih:1,tasi:1})).join("")}</ul></div>`:""}
+  ${late.length?`<details class="card late"${lateAcik?" open":""}><summary><span class="late-s">Önceki günlerden <b>${late.length} görev</b> bekliyor</span><span class="late-i" aria-hidden="true">İncele</span></summary><ul class="list">${late.sort((a,b)=>a.tarih<b.tarih?-1:1).map(g=>gRow(g,{is:1,tarih:1,tasi:1})).join("")}</ul></details>`:""}
   </div>`}
 
 let planF="aktif";
