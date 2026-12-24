@@ -5,6 +5,9 @@
 - Odak katmanı tam ekran açılıyor: iş rengi ve adı, görev başlığı (Newsreader), plan ve bugüne kadar çalışılan süre; 25 / 45 / 60 dk ya da kronometre; dairesel sayaç; Başlat/Duraklat, Sıfırla, Bitir ve kaydet; görevin alt çalışmaları işaretlenebilir. Esc ya da "Küçült" ile kapanınca sayaç sürüyor, üst menüde ⏱ hapı çıkıyor; hapa basınca odak moduna dönülüyor. Satırdaki düğme de canlı süreyi gösteriyor.
 - Süre dolunca kısa bir ses ve titreşim; sayaç 00:00'da duruyor. Sayaç bu cihazda saklanıyor, sayfa yenilense de kaldığı yerden sürüyor.
 - "Bitir ve kaydet": çalışılan dakika görevin oturumlar[] listesine ({bas, bit, dk, mod}) yazılıyor; "Kaydet ve görevi tamamla" görevi bitirip Arşiv'e gönderiyor, "Kaydet, görev sürsün" görevi "Devam ediyor" yapıyor. 1 dakikanın altındaki çalışma kaydedilmiyor. Görev satırında süre "çalışılan/planlanan dk" olarak görünüyor.
+- **Akıllı arama (Ctrl+K / Cmd+K).** Üst menüde büyüteç düğmesi (telefonda 40 px) ya da kısayolla açılıyor. Her tuşta yerelde arıyor: görevler (arşivdekiler dahil; durum rozeti, iş ve tarih), işler, hedefler, kitaplar (ad, yazar), PDF belgeler, okuma notları ve işaretler (metin ve not), güfteler (Meşk eserleri). Sonuçlar kategori başlıklarıyla gruplu, her grupta en çok 7 sonuç.
+- Türkçe duyarlı: tr küçük harf ve şapka/aksan katlama ("kamus" → Kâmus, "musiki" → Mûsikî, "İSLAM" → İslâm). Birden çok kelime yazılırsa hepsi aranıyor; başlıkta baştan geçenler en üstte.
+- ↑/↓ ile gezilip Enter ile açılıyor: görev o işin sayfasında vurgulanır (bitmişse Arşiv'de aranır), kitap Okumalarım'da süzülür, belge okuyucuda, not o işaretin yerinde, güfte Meşk sayfasında panelde açılır. Esc kapatır. Telefonda tam ekran.
 
 ## Sürüm 12 · 18 Aralık 2026 (Arapça'yı buradan yönetme)
 - Arapça görevleri artık Mecmûa'dan da işaretlenebiliyor (Bugün, Takvim, Arapça iş sayfası). İşaret Silsiletü'l-Lisan'daki planına da yazılıyor; ders görevlerinde bütün adımlar birlikte işaretleniyor.
