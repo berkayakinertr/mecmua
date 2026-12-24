@@ -897,7 +897,7 @@ a.ext small{display:block;color:var(--muted)}
 .ay-h.dis .ay-n{color:var(--faint)}
 .ay-n{font:600 13px var(--ui);color:var(--ink);width:24px;height:24px;display:grid;place-items:center;border-radius:99px}
 .ay-h.today .ay-n{background:var(--acc);color:var(--surf)}
-.ay-g{display:block;font:600 11.5px/1.35 var(--ui);color:var(--ink);background:color-mix(in srgb,var(--c) 16%,var(--surf));border-inline-start:3px solid var(--c);border-radius:4px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+.ay-g{display:block;font:600 11.5px/1.35 var(--ui);color:var(--ink);background:color-mix(in srgb,var(--c) 16%,var(--surf));border-inline-start:3px solid var(--c);border-radius:4px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:left}
 .ay-g.ok{color:var(--muted);text-decoration:line-through}
 .ay-p{font:700 11.5px var(--ui);color:var(--muted);padding-inline-start:4px}
 .gun-d .list{max-height:52vh;overflow:auto}
@@ -957,3 +957,7 @@ button.ma-h:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ac-l{font:600 11px var(--ui);color:var(--muted)}
 @media (max-width:640px){.ac{gap:3px}.ac-b{height:90px}.ac-l{font-size:10px}}
 @media (max-width:640px){.wk-nav .olc{margin-inline-start:0;width:100%}.wk-nav .olc button{flex:1}}
+.hm-bilgi{font:600 13px var(--ui);color:var(--ink);min-height:20px;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.hm-bilgi:empty::before{content:"Bir güne dokun ya da üzerine gel: o günün özeti burada görünür.";color:var(--muted);font-weight:500}
+.hm-d:not(.bos){cursor:pointer}
+.hm-d.sec{outline:2px solid var(--ink);outline-offset:1px}

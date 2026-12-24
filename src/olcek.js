@@ -47,6 +47,7 @@ function bakisVeri(a,z){const R={};let dk=0,dn=0;const gun={};
   const p=typeof arapca==="function"&&arapca();if(p&&isBy("arapca")){R.arapca=R.arapca||{n:0,d:0,m:0};p.days.filter(D=>D.date>=a&&D.date<=z).forEach(D=>arapcaGun(D.date).forEach(x=>{R.arapca.n++;if(x.done){R.arapca.d++;dn++;(gun[D.date]=gun[D.date]||{d:0,m:0}).d++}}))}
   const isler=Object.entries(R).map(([id,v])=>({w:isBy(id)||{id,ad:"Silinmiş iş",renk:"gri"},...v})).filter(r=>r.n||r.d||r.m).sort((x,y)=>y.d-x.d||y.m-x.m);
   const pl=isler.reduce((s,r)=>s+r.n,0);return{dk,dn,pl,isler,gun,top:isler.find(r=>r.d)}}
+const hmBilgi=(d,v)=>`${P(d).getDate()} ${MON[P(d).getMonth()]} · ${v&&v.d?`${v.d} görev`:"görev yok"}${v&&v.m?` · ${fmtMin(v.m)}`:""}`;
 const gunSev=v=>!v?0:sev(v.d+Math.floor((v.m||0)/30));
 function bakisMinis(V,sure){return `<div class="minis"><div class="mini"><span>${sure}</span><b>${esc(fmtMin(V.dk))}</b></div><div class="mini"><span>Tamamlanan görev</span><b>${V.dn}${V.pl?`<small>/${V.pl}</small>`:""}</b></div><div class="mini"><span>En aktif iş</span><b>${V.top?`<span class="dot" style="--c:${col(V.top.w)}"></span> ${esc(V.top.w.ad)}`:"–"}</b></div></div>`}
 function isBarlar(V,baslik){if(!V.isler.length)return `<div class="card"><h2>${baslik}</h2><div class="empty">Bu dönemde görev yok.</div></div>`;
@@ -65,7 +66,7 @@ function vBakisAy(){const t=today();if(!bkAy)bkAy=ayBas(t);const a=bkAy,z=aySon(
 function vBakisYil(){const t=today();if(!bkYil)bkYil=P(t).getFullYear();const y=bkYil;const a=`${y}-01-01`,z=`${y}-12-31`;const V=bakisVeri(a,z);
   let d=monday(a);const son=addD(monday(z),6);let hm="",ayEt="",kol=0,sonAy=-1;
   while(d<=son){if(P(d).getDay()===1){const m=P(addD(d,6)).getMonth();const yy=P(addD(d,6)).getFullYear();if(m!==sonAy&&yy===y){ayEt+=`<span style="grid-column:${kol+1}">${MON3[m]}</span>`;sonAy=m}kol++}
-    const ic=d>=a&&d<=z;const v=V.gun[d];hm+=ic?`<span class="hm-d lv${gunSev(v)}${d===t?" today":""}" title="${esc(fmtS(d))}: ${v?`${v.d} görev, ${fmtMin(v.m)}`:"çalışma yok"}"></span>`:`<span class="hm-d bos"></span>`;d=addD(d,1)}
+    const ic=d>=a&&d<=z;const v=V.gun[d];hm+=ic?`<span class="hm-d lv${gunSev(v)}${d===t?" today":""}" title="${esc(hmBilgi(d,v))}" data-i="${esc(hmBilgi(d,v))}"></span>`:`<span class="hm-d bos"></span>`;d=addD(d,1)}
   const aylik=[...Array(12)].map((_,m)=>{const aa=iso(new Date(y,m,1));const v=bakisVeri(aa,aySon(aa));return{m,d:v.dn,dk:v.dk}});const mx=Math.max(1,...aylik.map(x=>x.d));
   setTimeout(()=>{const k=document.querySelector(".hm-k"),b=k&&(k.querySelector(".hm-d.today")||(y<P(t).getFullYear()?k.querySelector(".hm-d:last-child"):null));if(b&&k.scrollWidth>k.clientWidth)k.scrollLeft=Math.max(0,b.offsetLeft-k.clientWidth+60)},0);
   return band("hafta",`${y} · ${V.dn} görev tamamlandı · ${fmtMin(V.dk)}`)+`<div class="wrap">
@@ -73,7 +74,7 @@ function vBakisYil(){const t=today();if(!bkYil)bkYil=P(t).getFullYear();const y=
   ${bakisMinis(V,"Yıllık toplam süre")}
   <div class="card"><h2>Yılın günleri <small>tamamlanan görev ve çalışma süresine göre</small></h2>
    <div class="hm-k"><div class="hm" style="--k:${kol}"><div class="hm-ay" aria-hidden="true">${ayEt}</div><div class="hm-wd" aria-hidden="true"><span>Pzt</span><span></span><span>Çar</span><span></span><span>Cum</span><span></span><span></span></div><div class="hm-g" role="img" aria-label="${y} yılı çalışma ısı haritası">${hm}</div></div></div>
-   <p class="hm-lj" aria-hidden="true">Az ${[0,1,2,3,4].map(i=>`<span class="hm-d lv${i}"></span>`).join("")} Çok</p></div>
+   <p class="hm-bilgi" aria-live="polite"></p><p class="hm-lj" aria-hidden="true">Az ${[0,1,2,3,4].map(i=>`<span class="hm-d lv${i}"></span>`).join("")} Çok</p></div>
   <div class="card"><h2>Aylara göre <small>tamamlanan görev</small></h2><div class="ac">${aylik.map(x=>`<button type="button" class="ac-c" data-act="bkaysec" data-m="${iso(new Date(y,x.m,1))}" title="${MON[x.m]}: ${x.d} görev, ${fmtMin(x.dk)}"><span class="ac-v">${x.d||""}</span><span class="ac-b"><i style="height:${x.d/mx*100}%"></i></span><span class="ac-l">${MON3[x.m]}</span></button>`).join("")}</div></div>
   ${isBarlar(V,"İşlerin yıllık dağılımı")}</div>`}
 
@@ -87,3 +88,6 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-olc]");if(
   else if(a==="bkay"){bkAy=n?ayKay(bkAy,n):ayBas(today());render()}
   else if(a==="bkyil"){bkYil=n?bkYil+n:P(today()).getFullYear();render()}
   else if(a==="bkaysec"){bkAy=b.dataset.m;bkO="ay";render();scrollTo(0,0)}});
+// Isı haritası ipucu: üzerine gelince ya da dokununca
+function hmGoster(e){const c=e.target.closest&&e.target.closest(".hm-g .hm-d[data-i]");if(!c)return;const o=document.querySelector(".hm-bilgi");if(!o)return;o.textContent=c.dataset.i;document.querySelectorAll(".hm-d.sec").forEach(x=>x.classList.remove("sec"));c.classList.add("sec")}
+document.addEventListener("mouseover",hmGoster);document.addEventListener("click",hmGoster);
