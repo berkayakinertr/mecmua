@@ -846,3 +846,13 @@ a.ext small{display:block;color:var(--muted)}
 /* Uzun pencereler küçük ekranda kendi içinde kaysın */
 .dlg-c{max-height:calc(100dvh - max(10vh,calc(env(safe-area-inset-top,0px) + 20px)) - 16px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
 .dlg-c.ak{width:min(640px,100%)}
+
+/* ===== Hesap silme, gizlilik bağlantıları ===== */
+.acc-alt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+.acc-alt a,.acc-alt button{border:0;background:none;padding:6px 0;font:600 12.5px var(--ui);color:var(--muted);text-decoration:none;cursor:pointer}
+.acc-alt a:hover{color:var(--acc)}.acc-alt button:hover{color:#b42318}
+.foot-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.foot-r a{color:var(--muted);text-decoration:none;font-weight:600}.foot-r a:hover{color:var(--acc);text-decoration:underline}
+.hs-l{font:500 13.5px/1.55 var(--ui);color:var(--ink)}.hs-l p{margin:0 0 4px}.hs-l ul{margin:0 0 10px;padding-left:18px;color:var(--muted)}
+.hs-son{max-width:520px;margin:12vh auto;padding:28px max(20px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:12px;font:400 15px/1.6 var(--ui)}
+.hs-son h1{margin:0;font:500 30px/1.2 var(--disp)}.hs-son p{margin:0;color:var(--muted)}.hs-son .btn{align-self:flex-start}

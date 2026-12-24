@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mecmûa</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/ikon/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mecmûa">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap">
@@ -867,6 +868,16 @@ a.ext small{display:block;color:var(--muted)}
 .dlg-c{max-height:calc(100dvh - max(10vh,calc(env(safe-area-inset-top,0px) + 20px)) - 16px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
 .dlg-c.ak{width:min(640px,100%)}
 
+/* ===== Hesap silme, gizlilik bağlantıları ===== */
+.acc-alt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+.acc-alt a,.acc-alt button{border:0;background:none;padding:6px 0;font:600 12.5px var(--ui);color:var(--muted);text-decoration:none;cursor:pointer}
+.acc-alt a:hover{color:var(--acc)}.acc-alt button:hover{color:#b42318}
+.foot-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.foot-r a{color:var(--muted);text-decoration:none;font-weight:600}.foot-r a:hover{color:var(--acc);text-decoration:underline}
+.hs-l{font:500 13.5px/1.55 var(--ui);color:var(--ink)}.hs-l p{margin:0 0 4px}.hs-l ul{margin:0 0 10px;padding-left:18px;color:var(--muted)}
+.hs-son{max-width:520px;margin:12vh auto;padding:28px max(20px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:12px;font:400 15px/1.6 var(--ui)}
+.hs-son h1{margin:0;font:500 30px/1.2 var(--disp)}.hs-son p{margin:0;color:var(--muted)}.hs-son .btn{align-self:flex-start}
+
 </style>
 </head>
 <body>
@@ -879,7 +890,7 @@ a.ext small{display:block;color:var(--muted)}
  <div class="acc" id="acc"></div>
 </div></nav>
 <main id="main"></main>
-<footer class="foot"><div class="foot-in"><span class="foot-b">Mecmûa</span><span>Hazırlayan: Berkay Akıner, Medeniyet Üniversitesi, 2026</span></div></footer>
+<footer class="foot"><div class="foot-in"><span class="foot-b">Mecmûa</span><span class="foot-r"><a href="/gizlilik/">Gizlilik</a><a href="/hesap-sil/">Hesap silme</a><span>Hazırlayan: Berkay Akıner, Medeniyet Üniversitesi, 2026</span></span></div></footer>
 <nav class="bar" id="bar" aria-label="Bölümler" hidden></nav>
 <script>
 // Firebase ayarları (proje: arabi-bebe3). Bu bilgiler gizli değildir; güvenlik Firestore kurallarıyla sağlanır.
@@ -1053,7 +1064,7 @@ function drawNav(){
   if(!user){a.innerHTML="";return}
   const name=user.displayName||user.email||"";const ini=String(name).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toLocaleUpperCase("tr");
   a.innerHTML=`<button type="button" class="acc-me" id="acc-me" aria-haspopup="true" aria-expanded="false"><span class="acc-av">${esc(ini)}</span><span class="acc-nm">${esc(String(name).split(" ")[0])}</span></button>
-  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><nav class="acc-nav" aria-label="Diğer bölümler">${member?`<a href="#hafta">${ICON.hafta}Haftalık bakış</a><a href="#arsiv">${ICON.arsiv}Arşiv</a>`:""}</nav><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member?`<div class="acc-ek"><button type="button" class="btn" data-act="aktar">İçe aktar</button><div id="gs-durum">${gsDurum()}</div></div>`:""}${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button></div>`}
+  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><nav class="acc-nav" aria-label="Diğer bölümler">${member?`<a href="#hafta">${ICON.hafta}Haftalık bakış</a><a href="#arsiv">${ICON.arsiv}Arşiv</a>`:""}</nav><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member?`<div class="acc-ek"><button type="button" class="btn" data-act="aktar">İçe aktar</button><div id="gs-durum">${gsDurum()}</div></div>`:""}${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button><div class="acc-alt"><a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik</a>${member?`<button type="button" data-act="hsil">Hesabımı sil</button>`:""}</div></div>`}
 const hasPass=()=>!!(user&&(user.providerData||[]).some(p=>p&&p.providerId==="password"));
 function band(k,extra,wide){const p=PAGES[k];return `<section class="band"><div class="band-in${wide?" wide":""}"><div><h1>${esc(p[0])}</h1><p>${extra||esc(p[2])}</p></div></div></section>`}
 
@@ -1266,6 +1277,7 @@ document.addEventListener("click",e=>{
   if(act==="gufkapat"){closeGufte();return}
   if(act==="gufduz"){openGufte(a.dataset.e,true);return}
   if(act==="gufvaz"){openGufte(a.dataset.e);return}
+  if(act==="hsil"){const mm=$("acc-menu");if(mm)mm.hidden=true;hsAc();return}
   if(act==="aktar"){const mm=$("acc-menu");if(mm)mm.hidden=true;aktarAc();return}
   if(act==="gsac"||act==="gsnow"){const mm=$("acc-menu");if(mm)mm.hidden=true}
   if(act==="kaydir"){kzAc(a.dataset.id);return}
@@ -2071,6 +2083,36 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="gsbag"){const h=(document.querySelector('[name=gsh]:checked')||{}).value||"takvim";S.google={hedef:h,esler:{},takvimId:"",listeId:"",son:"",imza:""};save();gsTok=null;gsEsitle(true)}
   else if(a==="gsnow"){gsEsitle(true)}
   else if(a==="gskes"){if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Kesmek için tekrar bas";return}S.google=null;gsTok=null;gsHata="";save();gsCiz();toast("Google bağlantısı kesildi")}});
+
+// ===== Hesap silme + service worker kaydı (Google Play hazırlığı) =====
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{})});
+let hsSiliniyor=false;
+function hsAc(){closeAdd();const own=user&&isOwner(user);const d=document.createElement("div");d.className="dlg";d.id="dlg";
+  d.innerHTML=`<form class="dlg-c hs" id="f-hsil" role="dialog" aria-modal="true" aria-labelledby="dlg-t" autocomplete="off"><h2 id="dlg-t">Hesabımı sil</h2>
+  ${own?`<p class="dlg-n">Bu hesap Mecmûa'nın sahip hesabı; davetli kişileri yönetir. Sahip hesabı uygulamanın içinden silinemez.</p><div class="row end"><button type="button" class="btn quiet" data-x>Kapat</button></div>`:`
+  <div class="hs-l"><p><b>Silinecekler</b></p><ul><li>Mecmûa'daki bütün verin: hedefler, işler, görevler, çalışma kayıtları, notlar, kitaplık ve belge kayıtları, güfteler, ayarlar.</li><li>Aynı hesapla kullandığın Silsiletü'l-Lisan verin.</li><li>Giriş hesabın (e-posta ve şifre).</li><li>Bu cihazdaki kopyalar ve PDF önbelleği.</li></ul>
+   <p><b>Silinmeyenler</b> (bunlar kendi Google hesabında durur; istersen Google'dan silebilirsin)</p><ul><li>Google Drive'ındaki “Mecmûa” klasörü ve PDF'lerin.</li><li>Google Takvim'deki “Mecmûa” takvimi ve Google Görevler'deki “Mecmûa” listesi.</li></ul></div>
+  <p class="kz-uy">Bu işlem geri alınamaz.</p>
+  ${hasPass()?`<label class="f">Şifren<input type="password" name="p" autocomplete="current-password" required><small class="muted">Kimliğini doğrulamak için.</small></label>`:""}
+  <label class="f"><span>Onaylamak için <b>SİL</b> yaz</span><input name="onay" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+  <p class="kz-uy" id="hs-h" role="alert" hidden></p>
+  <div class="row end"><button type="button" class="btn quiet" data-x>Vazgeç</button><button class="btn sil dolu" id="hs-ok" disabled>Hesabımı kalıcı olarak sil</button></div>`}</form>`;
+  document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))closeAdd()});
+  const f=d.querySelector("form");f.addEventListener("input",()=>{const b=$("hs-ok");if(b)b.disabled=trKat(f.onay.value).trim()!=="sil"});
+  const i=f.querySelector("input");if(i)i.focus()}
+function hsHata(m){const e=$("hs-h");if(e){e.textContent=m;e.hidden=false}const b=$("hs-ok");if(b){b.disabled=false;b.textContent="Hesabımı kalıcı olarak sil"}}
+async function hsSil(f){if(hsSiliniyor)return;const u=auth&&auth.currentUser;if(!u||!db){hsHata("Hesap silmek için internete bağlı ve giriş yapmış olmalısın.");return}
+  const b=$("hs-ok");b.disabled=true;b.textContent="Siliniyor…";hsSiliniyor=true;
+  try{if(hasPass()){const c=firebase.auth.EmailAuthProvider.credential(u.email,f.p.value);await u.reauthenticateWithCredential(c)}}
+  catch(x){hsSiliniyor=false;const k=x&&x.code;hsHata(k==="auth/wrong-password"||k==="auth/invalid-credential"||k==="auth/invalid-login-credentials"?"Şifre hatalı.":k==="auth/too-many-requests"?"Çok fazla deneme yapıldı. Biraz sonra tekrar dene.":"Kimlik doğrulanamadı. Bağlantını kontrol edip tekrar dene.");return}
+  try{clearTimeout(pushT);clearTimeout(gsZam);
+    await db.collection("mecmua").doc(u.uid).delete();
+    try{await db.collection("users").doc(u.uid).delete()}catch(x){}
+    await u.delete()}
+  catch(x){hsSiliniyor=false;const k=x&&x.code;hsHata(k==="auth/requires-recent-login"?"Güvenlik için çıkış yapıp yeniden giriş yaptıktan sonra tekrar dene.":k==="permission-denied"?"Veriler silinemedi (izin hatası). Hesabın silinmedi; e-postayla silme talebi gönderebilirsin.":"Silme tamamlanamadı. Hesabın silinmedi; bağlantını kontrol edip tekrar dene.");return}
+  try{localStorage.clear()}catch(x){}try{indexedDB.deleteDatabase("mecmua-pdf")}catch(x){}try{caches.keys().then(L=>L.forEach(k=>caches.delete(k)))}catch(x){}
+  closeAdd();document.body.innerHTML=`<main class="hs-son"><h1>Hesabın silindi</h1><p>Mecmûa'daki verilerin ve giriş hesabın silindi. Bu cihazdaki kopyalar da temizlendi.</p><p>Google Drive'ındaki “Mecmûa” klasörünü ya da Google Takvim/Görevler'deki “Mecmûa” takvimini ve listesini de kaldırmak istersen bunları Google hesabından silebilirsin.</p><a class="btn" href="/">Ana sayfa</a></main>`}
+document.addEventListener("submit",e=>{if(e.target.id!=="f-hsil")return;e.preventDefault();e.stopImmediatePropagation();hsSil(e.target)},true);
 
 
 // --- Başlat
