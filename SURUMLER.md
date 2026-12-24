@@ -1,6 +1,6 @@
 # Sürümler
 
-## Sürüm 13 · hazırlanıyor (henüz yayında değil)
+## Sürüm 13 · 24 Aralık 2026 (odak modu, akıllı arama, devam et)
 - **Çalışma zamanlayıcısı ve odak modu.** Bugün ve İş sayfalarında bitmemiş her görevin satırında "Çalışmaya başla" (▶) düğmesi var; masaüstünde satırın üzerine gelince, telefonda her zaman görünür (40 px).
 - Odak katmanı tam ekran açılıyor: iş rengi ve adı, görev başlığı (Newsreader), plan ve bugüne kadar çalışılan süre; 25 / 45 / 60 dk ya da kronometre; dairesel sayaç; Başlat/Duraklat, Sıfırla, Bitir ve kaydet; görevin alt çalışmaları işaretlenebilir. Esc ya da "Küçült" ile kapanınca sayaç sürüyor, üst menüde ⏱ hapı çıkıyor; hapa basınca odak moduna dönülüyor. Satırdaki düğme de canlı süreyi gösteriyor.
 - Süre dolunca kısa bir ses ve titreşim; sayaç 00:00'da duruyor. Sayaç bu cihazda saklanıyor, sayfa yenilense de kaldığı yerden sürüyor.
