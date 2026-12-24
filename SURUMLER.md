@@ -1,5 +1,11 @@
 # Sürümler
 
+## Sürüm 13 · hazırlanıyor (henüz yayında değil)
+- **Çalışma zamanlayıcısı ve odak modu.** Bugün ve İş sayfalarında bitmemiş her görevin satırında "Çalışmaya başla" (▶) düğmesi var; masaüstünde satırın üzerine gelince, telefonda her zaman görünür (40 px).
+- Odak katmanı tam ekran açılıyor: iş rengi ve adı, görev başlığı (Newsreader), plan ve bugüne kadar çalışılan süre; 25 / 45 / 60 dk ya da kronometre; dairesel sayaç; Başlat/Duraklat, Sıfırla, Bitir ve kaydet; görevin alt çalışmaları işaretlenebilir. Esc ya da "Küçült" ile kapanınca sayaç sürüyor, üst menüde ⏱ hapı çıkıyor; hapa basınca odak moduna dönülüyor. Satırdaki düğme de canlı süreyi gösteriyor.
+- Süre dolunca kısa bir ses ve titreşim; sayaç 00:00'da duruyor. Sayaç bu cihazda saklanıyor, sayfa yenilense de kaldığı yerden sürüyor.
+- "Bitir ve kaydet": çalışılan dakika görevin oturumlar[] listesine ({bas, bit, dk, mod}) yazılıyor; "Kaydet ve görevi tamamla" görevi bitirip Arşiv'e gönderiyor, "Kaydet, görev sürsün" görevi "Devam ediyor" yapıyor. 1 dakikanın altındaki çalışma kaydedilmiyor. Görev satırında süre "çalışılan/planlanan dk" olarak görünüyor.
+
 ## Sürüm 12 · 18 Aralık 2026 (Arapça'yı buradan yönetme)
 - Arapça görevleri artık Mecmûa'dan da işaretlenebiliyor (Bugün, Takvim, Arapça iş sayfası). İşaret Silsiletü'l-Lisan'daki planına da yazılıyor; ders görevlerinde bütün adımlar birlikte işaretleniyor.
 - Takvim'de her görevin yanında ⇄ düğmesi: basınca tarih seçici açılıyor, seçilen güne taşınıyor. Kendi görevlerinde de, Arapça görevlerinde de çalışıyor.

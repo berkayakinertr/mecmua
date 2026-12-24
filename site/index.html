@@ -579,12 +579,64 @@ details>summary.btn{display:inline-flex;list-style:none}details>summary.btn::-we
 .mv-in{position:absolute;right:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .mv-in.on{position:static;width:auto;height:auto;opacity:1;pointer-events:auto;font-size:12px}
 
+/* ===== Çalışma zamanlayıcısı ve odak modu ===== */
+.it-play{display:inline-grid;place-items:center;flex:none;min-width:32px;height:32px;padding:0 6px;border:1px solid transparent;border-radius:9999px;background:transparent;color:var(--muted);cursor:pointer;opacity:0;transition:opacity .15s,background .15s,color .15s}
+.it:hover .it-play,.it:focus-within .it-play,.it-play.on{opacity:1}
+.it-play:hover,.it-play:focus-visible{background:var(--accbg);color:var(--acc)}
+.it-play.on{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.it-play-t{font:700 12px var(--ui);font-variant-numeric:tabular-nums}
+@media (hover:none){.it-play{opacity:1}}
+@media (max-width:768px){.it-play{min-width:40px;height:40px}}
+
+.odak-pill{display:inline-flex;align-items:center;gap:6px;flex:none;height:32px;padding:0 12px;border:1px solid var(--acc);border-radius:9999px;background:var(--accbg);color:var(--acc);font:700 13px var(--ui);font-variant-numeric:tabular-nums;cursor:pointer}
+.odak-pill.dur{border-color:var(--line);background:var(--chip);color:var(--muted)}
+.odak-pill:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:768px){.odak-pill{height:40px;padding:0 10px}}
+
+body.odak-on{overflow:hidden}
+.odak{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);overflow-y:auto;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.od-top{display:flex;justify-content:flex-end}
+.od-in{width:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;padding-block:8px 24px}
+.od-is{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--ui);color:var(--muted)}
+.od-h{margin:0;font:500 clamp(24px,4.4vw,28px)/1.25 var(--disp);color:var(--ink);text-wrap:balance}
+.od-meta{margin:-8px 0 0;font:500 13px var(--ui);color:var(--faint)}
+.od-mod{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.od-ch{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:9999px;background:var(--surf);color:var(--muted);font:700 13px var(--ui);cursor:pointer}
+.od-ch[aria-pressed="true"]{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.od-ch:disabled{opacity:.45;cursor:default}
+.od-ring{position:relative;width:min(280px,72vw);aspect-ratio:1;max-width:100%}
+.od-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.od-ring circle{fill:none;stroke-width:5}
+.od-ring-b{stroke:var(--line)}
+.od-ring-v{stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s linear}
+.od-saat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.od-saat span{font:500 clamp(48px,13vw,68px)/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink)}
+.od-saat small{font:600 13px var(--ui);color:var(--muted)}
+.od-ring.son .od-saat small{color:var(--st-prog)}
+.od-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.od-btns .btn{height:44px;padding:0 18px;font-size:14px;border-radius:12px}
+.od-btns .btn.main{min-width:132px}
+.od-kay{display:flex;flex-direction:column;gap:12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);width:100%}
+.od-kay p{margin:0;font:500 14px var(--ui);color:var(--ink)}
+.od-alt{width:100%;text-align:left;border-top:1px solid var(--line);padding-top:14px}
+.od-alt h3{margin:0 0 8px;font:600 14px var(--ui);color:var(--ink)}
+.od-alt h3 small{color:var(--faint);font-weight:600}
+.od-alt ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.od-alt li{display:flex;align-items:flex-start;gap:10px;padding-block:10px;font:500 14px/20px var(--ui);color:var(--ink)}
+.od-alt li.done span:last-child{color:var(--faint);text-decoration:line-through}
+.od-alt .ck.sm{padding:10px;margin:-10px}
+.od-vaz{border:0;background:none;color:var(--faint);font:600 13px var(--ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px}
+.od-vaz:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.od-ring-v,.it-play{transition:none}}
+
 </style>
 </head>
 <body>
 <nav class="nav" aria-label="Bölümler"><div class="nav-in">
  <a class="brand" href="#bugun">Mecmûa</a>
  <div class="tabs" id="tabs"></div>
+ <button type="button" class="odak-pill" id="odak-pill" data-od="don" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span data-odt>00:00</span></button>
  <button type="button" class="add-b" id="add-b" hidden aria-label="Hızlı ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Ekle</span></button>
  <div class="acc" id="acc"></div>
 </div></nav>
@@ -778,7 +830,7 @@ function gRow(g,o){o=o||{};const w=isBy(g.is)||{};const A=g.alt||[];const c=altD
   return `<li class="it${g.done?" done":""}${hl===g.id?" hl":""}${op?" open":""}" id="g-${g.id}">
    <label class="ck" style="--c:${col(w)}"><input type="checkbox" data-done="${g.id}" ${g.done?"checked":""} aria-label="${esc(g.ad)} tamamlandı"><span></span></label>
    <div class="it-b"><div class="it-r"><button type="button" class="it-op" data-op="${g.id}" aria-expanded="${!!op}" ${A.length?"":"disabled"}><span class="it-h">${o.is?`<span class="chip" style="color:${col(w)}"><span class="dot" style="--c:${col(w)}"></span>${esc(w.ad||"")}</span>`:""}<b>${esc(g.ad)}</b>${meta?`<small>${meta}</small>`:""}${g.min?`<small class="it-mm">${g.min} dk</small>`:""}</span></button>
-    <span class="it-x">${o.tasi?`<button type="button" class="it-bg" data-act="bugune" data-id="${g.id}">Bugüne al</button>`:""}${stSel(g)}<small class="it-min">${g.min?g.min+" dk":""}</small><span class="it-c">${A.length?`<button type="button" class="cnt${c===A.length?" ok":""}" data-op="${g.id}" aria-expanded="${!!op}" aria-label="Alt çalışmalar ${c}/${A.length}">${c}/${A.length}<i aria-hidden="true">▾</i></button>`:""}</span>${o.sil?`<button type="button" class="it-del" data-act="gsil" data-id="${g.id}" aria-label="Görevi sil: ${esc(g.ad)}" title="Sil"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg><span>Emin misin?</span></button>`:""}</span></div>
+    <span class="it-x">${o.tasi?`<button type="button" class="it-bg" data-act="bugune" data-id="${g.id}">Bugüne al</button>`:""}${odDugme(g)}${stSel(g)}<small class="it-min"${calisilan(g)?' title="Çalışılan / planlanan"':""}>${calisilan(g)?calisilan(g)+(g.min?"/"+g.min:"")+" dk":g.min?g.min+" dk":""}</small><span class="it-c">${A.length?`<button type="button" class="cnt${c===A.length?" ok":""}" data-op="${g.id}" aria-expanded="${!!op}" aria-label="Alt çalışmalar ${c}/${A.length}">${c}/${A.length}<i aria-hidden="true">▾</i></button>`:""}</span>${o.sil?`<button type="button" class="it-del" data-act="gsil" data-id="${g.id}" aria-label="Görevi sil: ${esc(g.ad)}" title="Sil"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg><span>Emin misin?</span></button>`:""}</span></div>
    ${g.not?`<p>${esc(g.not)}</p>`:""}${links?`<div class="it-ln">${links}</div>`:""}
    ${op?`<div class="sub"><ul class="sub-l">${rows}</ul></div>`:""}</div></li>`}
 function extRows(L){const c=col(isBy("arapca")||{renk:"zumrut"});return L.map(x=>`<div class="ext${x.done?" done":""}"><label class="ck sm" style="--c:${c}"><input type="checkbox" data-ardone="${esc(x.id)}" ${x.done?"checked":""} aria-label="${esc(x.t)} tamamlandı"><span></span></label><a href="${esc(x.h)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b>${x.min?`<small>${x.min} dk</small>`:""}</a><span aria-hidden="true">↗</span></div>`).join("")}
@@ -891,7 +943,7 @@ function vGiris(){return `<div class="login"><div class="login-b">Mecmûa</div><
   <form id="f-giris" style="display:flex;flex-direction:column;gap:10px"><label class="f">Kullanıcı adı ya da e-posta<input id="g-mail" type="text" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required></label><label class="f">Şifre<input id="g-pass" type="password" autocomplete="current-password" required></label><div id="g-msg" class="msg" hidden></div><button class="btn main" id="g-sub">Giriş yap</button><button type="button" class="btn quiet" id="g-unut">Şifremi unuttum</button></form></div></div>`}
 function vYabanci(){return `<div class="login"><div class="login-b">Mecmûa</div><div class="card"><h1>Bu site kişiseldir</h1><p class="muted" style="margin:0">Mecmûa yalnızca davet edilen hesaplarla açılır. Davet edildiysen, seni ekleyen kişiye hangi e-postayla eklendiğini sor. Silsiletü'l-Lisan'a <a href="${SILSILE}">buradan</a> gidebilirsin.</p><button type="button" class="btn" data-act="cikis">Çıkış yap</button></div></div>`}
 
-function render(){parse();const m=$("main");
+function render(){setTimeout(odCiz);parse();const m=$("main");
   if(CFG&&!known){m.innerHTML=`<div class="login"><div class="login-b">Mecmûa</div><p class="muted" style="text-align:center">Açılıyor…</p></div>`;drawNav();return}
   if(CFG&&!user){if(route!=="giris"){want=location.hash.slice(1)||want;history.replaceState(null,"","#giris");route="giris"}m.innerHTML=vGiris();drawNav();bindLogin();return}
   if(user&&!member){m.innerHTML=vYabanci();drawNav();return}
@@ -1283,6 +1335,95 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
   if(a.dataset.act==="sifre"){const f=$("f-sifre");if(f){f.hidden=!f.hidden;e.stopPropagation()}}
   if(a.dataset.act==="kisifre"){const m=a.dataset.mail;a.disabled=true;auth.sendPasswordResetEmail(m).then(()=>{toast(`Bağlantı gönderildi: ${m}. Gelmezse gereksiz klasörüne baksın.`);a.textContent="Gönderildi"}).catch(x=>{a.disabled=false;toast(x&&x.code==="auth/user-not-found"?"Bu e-postayla hesap yok. Erişimi kaldırıp şifreyle yeniden ekle.":x&&x.code==="auth/too-many-requests"?"Çok fazla deneme. Biraz sonra tekrar dene.":"Gönderilemedi"+(x&&x.code?` (${x.code})`:""))})}
   if(a.dataset.act==="kisil"){if(a.dataset.ok)delKisi(a.dataset.mail);else{a.dataset.ok="1";a.textContent="Kaldırmak için tekrar bas";setTimeout(()=>{if(a.isConnected){delete a.dataset.ok;a.textContent="Erişimi kaldır"}},3000)}}});
+
+// ===== Çalışma zamanlayıcısı ve odak modu =====
+// Durum yalnız bu cihazda tutulur (OK anahtarı); sayfa yenilense de sayaç kaldığı yerden sürer.
+// Kaydedilen çalışma görevin isteğe bağlı oturumlar[] dizisine yazılır: {bas, bit, dk, mod}.
+const OK="mecmua-odak",ODK=[["25","25 dk"],["45","45 dk"],["60","60 dk"],["kron","Kronometre"]];
+let OD=null,odTik=null,odBitir=false,odUyardi=false;
+try{OD=JSON.parse(ls.get(OK)||"null")}catch(e){OD=null}
+const odSakla=()=>{if(OD)ls.set(OK,JSON.stringify(OD));else ls.del(OK)};
+const odGecen=()=>OD?OD.gecen+(OD.calis?Date.now()-OD.calis:0):0;
+const odSure=()=>OD&&OD.mod!=="kron"?(+OD.mod)*60000:0;
+function odSaat(ms){ms=Math.max(0,ms);const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+pad(m):pad(m))+":"+pad(x)}
+const odGoster=()=>OD.mod==="kron"?odGecen():odSure()-odGecen();
+function calisilan(g){return (g.oturumlar||[]).reduce((t,o)=>t+(o.dk||0),0)}
+const odIkon=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>`;
+// Görev satırındaki düğme (yalnız Bugün ve İş sayfalarında, bitmemiş görevlerde)
+function odDugme(g){if(g.done||!["bugun","is"].includes(route))return "";const on=OD&&OD.id===g.id;
+  return `<button type="button" class="it-play${on?" on":""}" data-od="ac" data-id="${g.id}" aria-label="${on?"Çalışmaya dön":"Çalışmaya başla"}: ${esc(g.ad)}" title="${on?"Çalışmaya dön":"Çalışmaya başla"}">${on&&OD.calis?`<span class="it-play-t" data-odt>${odSaat(odGoster())}</span>`:odIkon}</button>`}
+
+function odAc(id){const g=gBy(id);if(!g)return;
+  if(OD&&OD.id!==id&&odGecen()>=1000){odGoster2();toast("Önce şu anki çalışmayı bitir ya da vazgeç.");return}
+  if(!OD||OD.id!==id){OD={id,mod:ls.get(OK+"-mod")||"25",gecen:0,calis:0,bas:""};odUyardi=false}
+  OD.acik=true;odSakla();odBitir=false;odCiz();odDongu()}
+function odGoster2(){if(!OD)return;OD.acik=true;odSakla();odCiz();odDongu()}
+function odKucult(){if(!OD)return;OD.acik=false;odSakla();odCiz();render()}
+function odVazgec(){OD=null;odSakla();odBitir=false;odCiz();render();toast("Çalışma kaydedilmeden kapatıldı.")}
+function odBaslat(){if(!OD)return;if(OD.calis){OD.gecen+=Date.now()-OD.calis;OD.calis=0}else{if(OD.mod!=="kron"&&odGecen()>=odSure())return;OD.calis=Date.now();if(!OD.bas)OD.bas=nowISO()}
+  odSakla();odCiz();odDongu()}
+function odSifirla(){if(!OD)return;Object.assign(OD,{gecen:0,calis:0,bas:""});odUyardi=false;odBitir=false;odSakla();odCiz()}
+function odMod(m){if(!OD||odGecen()>0)return;OD.mod=m;ls.set(OK+"-mod",m);odSakla();odCiz()}
+function odKaydet(tamam){if(!OD)return;const g=gBy(OD.id);const dk=Math.round(odGecen()/60000);
+  if(g){if(dk>0){(g.oturumlar=g.oturumlar||[]).push({bas:OD.bas||nowISO(),bit:nowISO(),dk,mod:OD.mod});if(!g.done&&g.durum==="yapilacak")g.durum="devam"}
+    if(tamam&&!g.done)setDurum(g,"bitti");save()}
+  OD=null;odSakla();odBitir=false;odCiz();render();
+  toast((dk>0?`${dk} dk kaydedildi`:"1 dakikadan kısa çalışma kaydedilmedi")+(tamam?" · Tamamlandı, Arşiv'e geçti":""))}
+function odSes(){try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();[0,.35].forEach(t=>{const o=c.createOscillator(),v=c.createGain();o.frequency.value=660;v.gain.setValueAtTime(.0001,c.currentTime+t);v.gain.exponentialRampToValueAtTime(.2,c.currentTime+t+.02);v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.3);o.connect(v).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.32)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+
+// Her saniye: sayaç yazıları, halka, başlık
+function odDongu(){clearInterval(odTik);if(!OD)return;odTazele();odTik=setInterval(odTazele,500)}
+function odTazele(){if(!OD){clearInterval(odTik);document.title="Mecmûa";return}
+  if(!(user&&member&&known))return;
+  if(!gBy(OD.id)){OD=null;odSakla();odCiz();return}
+  if(OD.mod!=="kron"&&OD.calis&&odGecen()>=odSure()){OD.gecen=odSure();OD.calis=0;odSakla();if(!odUyardi){odUyardi=true;odSes();toast("Süre doldu. İstersen kaydet ya da devam et.")}odCiz();return}
+  const t=odSaat(odGoster());document.querySelectorAll("[data-odt]").forEach(e=>e.textContent=t);
+  const r=document.querySelector(".od-ring-v");if(r){const p=OD.mod==="kron"?(odGecen()%3600000)/3600000:Math.min(1,odGecen()/odSure());r.style.strokeDashoffset=String(1-p)}
+  document.title=OD.calis?`${t} · Mecmûa`:"Mecmûa";
+  const pl=$("odak-pill");if(pl)pl.classList.toggle("dur",!OD.calis)}
+
+// Katman ve üst menüdeki hap
+function odCiz(){let L=$("odak");const pl=$("odak-pill");
+  if(!(user&&member&&known)){if(pl)pl.hidden=true;if(L)L.hidden=true;document.body.classList.remove("odak-on");return}
+  if(pl){pl.hidden=!OD||OD.acik;if(OD){pl.setAttribute("aria-label",`Çalışmaya dön: ${(gBy(OD.id)||{}).ad||""}`)}}
+  if(!OD||!OD.acik){if(L)L.hidden=true;document.body.classList.remove("odak-on");if(!OD)document.title="Mecmûa";return}
+  const g=gBy(OD.id);if(!g)return;const w=isBy(g.is)||{};const A=g.alt||[];const bas=odGecen()>0||!!OD.calis;const bitti=OD.mod!=="kron"&&odGecen()>=odSure();
+  if(!L){L=document.createElement("div");L.id="odak";L.className="odak";L.setAttribute("role","dialog");L.setAttribute("aria-modal","true");L.setAttribute("aria-labelledby","od-t");document.body.appendChild(L)}
+  const odBefore=document.activeElement&&L.contains(document.activeElement)?document.activeElement.dataset.od:null;
+  const dk=Math.round(odGecen()/60000),onc=calisilan(g);
+  L.innerHTML=`<div class="od-top"><button type="button" class="btn quiet" data-od="kucult" aria-label="Küçült; sayaç üst menüde sürer">Küçült</button></div>
+  <div class="od-in">
+   <div class="od-is"><span class="dot" style="--c:${col(w)}"></span>${esc(w.ad||"")}</div>
+   <h2 id="od-t" class="od-h">${esc(g.ad)}</h2>
+   ${g.min||onc?`<p class="od-meta">${[g.min?`Plan: ${g.min} dk`:"",onc?`Bugüne kadar çalışılan: ${onc} dk`:""].filter(Boolean).join(" · ")}</p>`:""}
+   <div class="od-mod" role="group" aria-label="Süre">${ODK.map(([k,t])=>`<button type="button" class="od-ch" data-od="mod" data-m="${k}" aria-pressed="${OD.mod===k}" ${bas&&OD.mod!==k?"disabled":""}>${t}</button>`).join("")}</div>
+   <div class="od-ring${OD.calis?" on":""}${bitti?" son":""}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="od-ring-b" cx="60" cy="60" r="54" pathLength="1"/><circle class="od-ring-v" cx="60" cy="60" r="54" pathLength="1" style="stroke:${col(w)}"/></svg>
+    <div class="od-saat"><span data-odt role="timer" aria-live="off">${odSaat(odGoster())}</span><small>${bitti?"Süre doldu":OD.mod==="kron"?"Kronometre":OD.calis?"Kalan süre":bas?"Duraklatıldı":"Hazır"}</small></div></div>
+   ${odBitir?`<div class="od-kay"><p><b>${dk>0?dk+" dakika":"1 dakikadan kısa"}</b> ${dk>0?"bu göreve kaydedilecek.":"çalışma kaydedilmez."}</p>
+     <div class="od-btns"><button type="button" class="btn main" data-od="kaydet" data-t="1">Kaydet ve görevi tamamla</button><button type="button" class="btn" data-od="kaydet">Kaydet, görev sürsün</button><button type="button" class="btn quiet" data-od="geri">Vazgeç</button></div></div>`
+   :`<div class="od-btns"><button type="button" class="btn main od-bas" data-od="bas" ${bitti?"disabled":""}>${OD.calis?"Duraklat":bas?"Devam et":"Başlat"}</button><button type="button" class="btn" data-od="sifirla" ${bas?"":"disabled"}>Sıfırla</button><button type="button" class="btn" data-od="bitir" ${bas?"":"disabled"}>Bitir ve kaydet</button></div>`}
+   ${A.length?`<div class="od-alt"><h3>Alt çalışmalar <small>${altDone(g)}/${A.length}</small></h3><ul>${A.map((a,i)=>`<li class="${a.done?"done":""}"><label class="ck sm" style="--c:${col(w)}"><input type="checkbox" data-alt="${g.id}|${i}" ${a.done?"checked":""}><span></span></label><span>${esc(a.t)}</span></li>`).join("")}</ul></div>`:""}
+   ${!bas?`<button type="button" class="od-vaz" data-od="vazgec">Çalışmayı kapat</button>`:`<button type="button" class="od-vaz" data-od="vazgec">Kaydetmeden kapat</button>`}
+  </div>`;
+  L.hidden=false;document.body.classList.add("odak-on");
+  const f=(odBefore&&L.querySelector(`[data-od="${odBefore}"]:not([disabled])`))||L.querySelector(odBitir?'[data-od="kaydet"]':".od-bas:not([disabled])")||L.querySelector('[data-od="kucult"]');if(f)f.focus();
+  odTazele()}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-od]");if(!b||b.disabled)return;const k=b.dataset.od;
+  if(k==="ac")odAc(b.dataset.id);else if(k==="kucult")odKucult();else if(k==="don")odGoster2();else if(k==="bas")odBaslat();else if(k==="sifirla")odSifirla();
+  else if(k==="mod")odMod(b.dataset.m);else if(k==="bitir"){if(OD.calis){OD.gecen+=Date.now()-OD.calis;OD.calis=0;odSakla()}odBitir=true;odCiz()}
+  else if(k==="geri"){odBitir=false;odCiz()}else if(k==="kaydet")odKaydet(!!b.dataset.t);else if(k==="vazgec"){if(odGecen()<1000||b.dataset.ok)odVazgec();else{b.dataset.ok="1";b.textContent="Kaydetmeden kapatmak için tekrar bas"}}});
+document.addEventListener("keydown",e=>{if(!OD||!OD.acik)return;
+  if(e.key==="Escape"){e.stopPropagation();if(odBitir){odBitir=false;odCiz()}else odKucult();return}
+  if(e.key===" "&&!e.target.closest("input,textarea,button")){e.preventDefault();odBaslat()}
+  if(e.key==="Tab"){const L=$("odak");const F=[...L.querySelectorAll("button:not([disabled]),input")];if(!F.length)return;const i=F.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();F[F.length-1].focus()}else if(!e.shiftKey&&i===F.length-1){e.preventDefault();F[0].focus()}}},true);
+// Alt çalışma işaretlenince katmanı yenile (görev kaydını mevcut işleyici yapar)
+document.addEventListener("change",e=>{if(OD&&OD.acik&&e.target.closest("#odak"))setTimeout(odCiz)});
+addEventListener("storage",e=>{if(e.key===OK){try{OD=JSON.parse(e.newValue||"null")}catch(x){OD=null}if(OD)OD.acik=false;odCiz();odDongu()}});
+setTimeout(()=>{if(OD)odDongu()});
+
 
 // --- Başlat
 load();parse();
