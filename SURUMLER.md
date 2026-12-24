@@ -11,6 +11,10 @@
 - Takvim: gün sütunlarında tek çizgi, bugün için yumuşak zemin, görevlerde kutu yerine ince renk çizgisi; boş durumlarda kesikli çerçeve yerine yumuşak zemin. Okuma planı aşama kartları sıcak palete uyarlandı.
 - Odak modunun ▶ düğmesi masaüstünde de her zaman görünüyor (soluk), üzerine gelince belirginleşiyor.
 - Düzeltme: Bugün'deki Okuma kartında kitap adlarının altı çizili görünüyordu (Sürüm 12'den kalma); giderildi.
+- **Okumalarım okuma işlerinin içine taşındı.** Üst menüden ve telefondaki alt çubuktan "Okumalarım" kalktı (alt çubukta yerine "Hafta" geldi). Okuma türündeki her işin sayfasında, görevlerin üstünde aynı kitaplık arayüzü açılıyor: şimdi okunan, okuma planı (aşamalar/kategoriler), belgeler, PDF yükleme, kategoriler. Her okuma işinin kendi kitapları, belgeleri ve kategorileri var (kayıtlara isteğe bağlı "is" alanı eklendi). Mevcut 125 kitap, bütün belgeler ve kategoriler "Okuma" işine bağlandı; hiçbir kayıt silinmedi. İlk taşımadan önce bu cihazda yedek alınıyor (mecmua-yedek-okuma). İşi bulunmayan kitaplık kaydı açılışta bir okuma işine bağlanıyor; hiç okuma işi yoksa "Okuma" işi açılıyor.
+- Eski #okuma adresi okuma işine yönleniyor. Okuyucudaki dönüş düğmesi belgenin işine gidiyor ("‹ Okuma"). Bugün'deki Okuma kartı, Ctrl+K aramasındaki kitap sonuçları ve "Devam et" şeridindeki kitaplar ilgili okuma işinin sayfasına, kitap süzülmüş olarak gidiyor; PDF ve notlar okuyucuda açılmaya devam ediyor.
+- Bir okuma işi silinirse kitapları ve PDF'leri silinmiyor, başka bir okuma işine geçiyor; "Geri al" ile eski işine dönüyor.
+- Arama: kesme işaretleri yok sayılıyor ("islamin dirilisi" → İslam'ın Dirilişi).
 
 ## Sürüm 13 · 24 Aralık 2026 (odak modu, akıllı arama, devam et)
 - **Çalışma zamanlayıcısı ve odak modu.** Bugün ve İş sayfalarında bitmemiş her görevin satırında "Çalışmaya başla" (▶) düğmesi var; masaüstünde satırın üzerine gelince, telefonda her zaman görünür (40 px).

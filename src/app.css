@@ -809,3 +809,7 @@ body{background:var(--bg)}
 a.ext{text-decoration:none;color:var(--ink)}
 a.ext:hover b{color:var(--acc)}
 a.ext small{display:block;color:var(--muted)}
+
+/* ===== Kitaplık okuma işinin sayfasında ===== */
+.okis{display:flex;flex-direction:column;gap:16px;margin-bottom:22px}
+.ok-ust{font:500 13px var(--ui);color:var(--muted)}

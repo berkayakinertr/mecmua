@@ -41,8 +41,9 @@ function kzUygula(w,L,N){const hedef={},eski={};L.forEach(x=>{hedef[x.id]=addD(x
 function isSilKutu(w){if(w.id==="arapca")return `<div class="drw-sil"><p class="muted">Arapça işi Silsiletü'l-Lisan'a bağlı olduğu için silinemez. Durumunu “Bitti” yaparak arşive alabilirsin.</p></div>`;
   const n=S.gorevler.filter(g=>g.is===w.id).length;
   return `<div class="drw-sil"><button type="button" class="btn sil" data-act="issil">İşi sil</button>
-   <div class="sil-onay" id="sil-onay" hidden><p><b>“${esc(w.ad)}” işi${n?` ve ${n} görevi`:""} silinecek.</b>${w.kalip==="okuma"?" Kitapların ve PDF'lerin Okumalarım'da kalır.":""}${w.kalip==="program"&&w.id==="mesk"?" Güfteler silinmez.":""} Silindikten sonra kısa bir süre geri alabilirsin.</p>
+   <div class="sil-onay" id="sil-onay" hidden><p><b>“${esc(w.ad)}” işi${n?` ve ${n} görevi`:""} silinecek.</b>${w.kalip==="okuma"?" Kitaplar ve PDF'ler silinmez; başka bir okuma işine geçer (yoksa yeni bir “Okuma” işi açılır).":""}${w.kalip==="program"&&w.id==="mesk"?" Güfteler silinmez.":""} Silindikten sonra kısa bir süre geri alabilirsin.</p>
     <div class="row"><button type="button" class="btn sil dolu" data-act="issilevet" data-id="${esc(w.id)}">Evet, sil</button><button type="button" class="btn quiet" data-act="issilvaz">Vazgeç</button></div></div></div>`}
 function isSil(id){const w=isBy(id);if(!w||w.id==="arapca")return;const i=S.isler.indexOf(w);const G=S.gorevler.filter(g=>g.is===id);
-  S.isler.splice(i,1);S.gorevler=S.gorevler.filter(g=>g.is!==id);if(ls.get(LK)===id)ls.del(LK);save();closeDrw();go("plan");
-  toastIs(`“${w.ad}”${G.length?` ve ${G.length} görevi`:""} silindi`,null,()=>{if(!isBy(w.id))S.isler.splice(Math.min(i,S.isler.length),0,w);G.forEach(g=>{if(!gBy(g.id))S.gorevler.push(g)})})}
+  const KB=[...(S.kitaplar||[]),...(S.belgeler||[]),...(S.kategoriler||[])].filter(x=>x.is===id);
+  S.isler.splice(i,1);S.gorevler=S.gorevler.filter(g=>g.is!==id);if(KB.length)okAta();if(ls.get(LK)===id)ls.del(LK);save();closeDrw();go("plan");
+  toastIs(`“${w.ad}”${G.length?` ve ${G.length} görevi`:""} silindi`,null,()=>{if(!isBy(w.id))S.isler.splice(Math.min(i,S.isler.length),0,w);G.forEach(g=>{if(!gBy(g.id))S.gorevler.push(g)});KB.forEach(x=>x.is=w.id)})}

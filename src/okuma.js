@@ -66,19 +66,23 @@ async function getPdf(b,izin){let f=await IDB.get(fkey(b.id));if(f)return f;if(b
 // bu cihazda kayıtlı PDF'ler (Drive'a yüklenmemiş belgelerin nerede durduğunu göstermek için)
 let HERE=new Set(),hereT=0;
 async function scanHere(){if(Date.now()-hereT<1500)return;hereT=Date.now();const n=new Set();for(const b of S.belgeler||[]){if(await IDB.get(fkey(b.id)))n.add(b.id)}
-  const ch=[...n].join()!==[...HERE].join();HERE=n;if(ch&&route==="okuma")render()}
+  const ch=[...n].join()!==[...HERE].join();HERE=n;if(ch&&(route==="okuma"||route==="is"))render()}
 
 // --- Yükleme
 async function addFiles(files,o){o=o||{};if(driveOn())driveToken().catch(()=>{});const L=[...files].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
   if(!L.length){toast("Yalnız PDF dosyaları yüklenebilir");return}
-  for(const f of L){const b={id:uid(),ad:f.name.replace(/\.pdf$/i,""),tur:o.tur||"Makale",yazar:"",kaynak:"yerel",driveId:"",boyut:f.size,sayfaSay:0,kalinan:1,durum:"sirada",eklenme:nowISO(),bitis:"",kitap:o.kitap||"",kat:o.kat||"",isaretler:[]};
+  for(const f of L){const b={id:uid(),ad:f.name.replace(/\.pdf$/i,""),tur:o.tur||"Makale",yazar:"",kaynak:"yerel",driveId:"",boyut:f.size,sayfaSay:0,kalinan:1,durum:"sirada",eklenme:nowISO(),bitis:"",kitap:o.kitap||"",kat:o.kat||"",isaretler:[],is:o.is||okIs||((okumaIsi()||{}).id||"")};
     await IDB.put(fkey(b.id),f);HERE.add(b.id);S.belgeler.unshift(b);if(o.kitap){const k=kBy(o.kitap);if(k)k.belge=b.id}save();render();toast(`${b.ad} yüklendi`);toDrive(b,f)}}
 
 // --- Okumalarım sayfası
 let okTab="kitap",okF="hepsi",okQ="",okOpen=null,okG="asama",katYeni=false;const okAc={kitap:undefined,belge:null};
 // --- Kategoriler (kutucuklar)
 const KRENK=["lacivert","zumrut","mor","bordo","kehribar","turkuaz","gul","gri"];
-const kats=t=>(S.kategoriler=S.kategoriler||[]).filter(c=>c.tip===t);
+// Sürüm 14: kitaplık okuma kalıbındaki işlerin içinde; her okuma işinin kendi kitapları, belgeleri, kategorileri var (x.is)
+let okIs="";
+function okumaIsi(){return S.isler.find(w=>w.kalip==="okuma"&&w.durum!=="bitti")||S.isler.find(w=>w.kalip==="okuma")||null}
+const okK=()=>(S.kitaplar||[]).filter(k=>k.is===okIs),okB=()=>(S.belgeler||[]).filter(b=>b.is===okIs);
+const kats=t=>(S.kategoriler=S.kategoriler||[]).filter(c=>c.tip===t&&(!okIs||c.is===okIs));
 const katBy=id=>(S.kategoriler||[]).find(c=>c.id===id);
 const harf=t=>String(t||"?").trim().charAt(0).toLocaleUpperCase("tr")||"?";
 const ARENK=["gri","zumrut","lacivert","mor","bordo","kehribar"];
@@ -100,7 +104,7 @@ function katSel(x,attr){const C=kats(okTab==="kitap"?"kitap":"belge");return `<s
 const sz=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
 const kSel=k=>`<select class="st st-${k.durum==="okunuyor"?"devam":k.durum==="bitti"?"bitti":"yapilacak"}" data-kst="${esc(k.id)}" aria-label="Durum: ${esc(k.ad)}">${Object.entries(KD).map(([v,t])=>`<option value="${v}" ${k.durum===v?"selected":""}>${t}</option>`).join("")}</select>`;
 const bSel=b=>`<select class="st st-${b.durum==="okunuyor"?"devam":b.durum==="bitti"?"bitti":"yapilacak"}" data-bst="${esc(b.id)}" aria-label="Durum: ${esc(b.ad)}">${Object.entries(KD).map(([v,t])=>`<option value="${v}" ${b.durum===v?"selected":""}>${t}</option>`).join("")}</select>`;
-function simdi(){const K=S.kitaplar||[];const t=today();const on=K.filter(k=>k.durum==="okunuyor");if(on.length)return on;
+function simdi(K){K=K||S.kitaplar||[];const t=today();const on=K.filter(k=>k.durum==="okunuyor");if(on.length)return on;
   const p=K.find(k=>k.durum==="sirada"&&k.ps&&k.ps<=t&&(!k.pe||k.pe>=t))||K.filter(k=>k.durum==="sirada"&&k.ps&&k.ps>t).sort((a,b)=>a.ps<b.ps?-1:1)[0];return p?[p]:[]}
 function kCard(k){const pct=k.sayfa?Math.min(100,Math.round((k.kalan||0)/k.sayfa*100)):0;const b=k.belge&&bBy(k.belge);
   return `<div class="now"><div class="now-h"><div><b>${esc(k.ad)}</b><span class="muted">${esc(k.yazar||"")}</span></div>${kSel(k)}</div>
@@ -110,12 +114,12 @@ function kCard(k){const pct=k.sayfa?Math.min(100,Math.round((k.kalan||0)/k.sayfa
     <span class="muted" style="font-size:13px">${k.sayfa?`%${pct}`:"Sayfa sayısını yazınca ilerleme görünür."}</span>
     <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${b?`<a class="btn" href="#oku-${esc(b.id)}">PDF'i aç</a>`:`<label class="btn">PDF ekle<input type="file" accept="application/pdf" hidden data-up-kitap="${esc(k.id)}"></label>`}</span></div></div>`}
 let DL=[],DPAN=false;
-function vOkuma(){migrate();const K=S.kitaplar||[],B=S.belgeler||[];const q=okQ.trim().toLocaleLowerCase("tr");const m=s=>!q||String(s||"").toLocaleLowerCase("tr").includes(q);
+function okIcerik(){migrate();if(okAta())setTimeout(save);const K=okK(),B=okB();const q=okQ.trim().toLocaleLowerCase("tr");const m=s=>!q||String(s||"").toLocaleLowerCase("tr").includes(q);
   const dn=K.filter(k=>k.durum==="bitti").length;
   const head=`<div class="row" style="justify-content:space-between;align-items:center"><div class="seg" role="group" aria-label="Görünüm"><button type="button" data-ot="kitap" aria-pressed="${okTab==="kitap"}">Kitaplar <small>${K.length}</small></button><button type="button" data-ot="belge" aria-pressed="${okTab==="belge"}">Belgeler <small>${B.length}</small></button></div>
    <div class="search" style="flex:1;max-width:420px"><input id="ok-q" type="search" placeholder="${okTab==="kitap"?"Kitap ya da yazar ara":"Belge, yazar ya da not ara"}" value="${esc(okQ)}" aria-label="Ara"></div></div>`;
   let body="";
-  if(okTab==="kitap"){const now=simdi();
+  if(okTab==="kitap"){const now=simdi(K).filter(k=>k.is===okIs);
     const L=K.filter(k=>(okF==="hepsi"||k.durum===okF)&&(m(k.ad)||m(k.yazar)||m(k.not)));
     const A={};L.forEach(k=>(A[k.asama||0]=A[k.asama||0]||[]).push(k));
     const curA=now[0]&&now[0].asama;
@@ -141,15 +145,19 @@ function vOkuma(){migrate();const K=S.kitaplar||[],B=S.belgeler||[];const q=okQ.
       return `<div class="doc"><button type="button" class="doc-more" data-act="bmenu" data-id="${esc(b.id)}" aria-label="Belge seçenekleri" aria-haspopup="true" aria-expanded="false">···</button><div class="doc-menu" id="bm-${esc(b.id)}" hidden><button type="button" data-act="bduz" data-id="${esc(b.id)}">Düzenle</button>${driveOn()&&b.kaynak!=="drive"?`<button type="button" data-act="bdrive" data-id="${esc(b.id)}">Drive'a yükle</button>`:""}<button type="button" class="warn" data-act="bsil" data-id="${esc(b.id)}">Sil</button></div><a class="doc-a" href="#oku-${esc(b.id)}"><span class="doc-ic" aria-hidden="true">PDF</span><span class="doc-t"><b>${esc(b.ad)}</b><small>${esc(b.tur||"")}${b.yazar?" · "+esc(b.yazar):""}${k?" · "+esc(k.ad):""}</small></span></a>${kc&&okAc.belge!==kc.id?`<span class="kat-ch" style="--c:${RENK[kc.renk]||RENK.lacivert}">${esc(kc.ad)}</span>`:""}
        <div class="prog"><i style="width:${pct}%"></i></div>
        <div class="doc-m"><small>${b.sayfaSay?`s. ${b.kalinan||1}/${b.sayfaSay}`:"Henüz açılmadı"} · ${n} işaret · ${esc(sz(b.boyut||0))} · ${b.durumDrive?"Drive'a yükleniyor…":b.kaynak==="drive"?"Drive":HERE.has(b.id)?"Yalnız bu cihazda":"Başka cihazda"}</small>${bSel(b)}</div>
-       <form class="f-belge doc-f" id="bf-${esc(b.id)}" hidden data-id="${esc(b.id)}" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><label class="f">Ad<input name="ad" value="${esc(b.ad)}" required></label><label class="f">Yazar<input name="yazar" value="${esc(b.yazar||"")}"></label><label class="f">Tür<select name="tur">${BTUR.map(t=>`<option ${b.tur===t?"selected":""}>${t}</option>`).join("")}</select></label><label class="f">Kategori${katSel(b,"data-x").replace(' data-x="'+esc(b.id)+'"',' name="kat"')}</label><label class="f">Okuma planındaki kitap<select name="kitap"><option value="">Yok</option>${(S.kitaplar||[]).map(x=>`<option value="${esc(x.id)}" ${b.kitap===x.id?"selected":""}>${esc(x.ad)}</option>`).join("")}</select></label>
+       <form class="f-belge doc-f" id="bf-${esc(b.id)}" hidden data-id="${esc(b.id)}" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><label class="f">Ad<input name="ad" value="${esc(b.ad)}" required></label><label class="f">Yazar<input name="yazar" value="${esc(b.yazar||"")}"></label><label class="f">Tür<select name="tur">${BTUR.map(t=>`<option ${b.tur===t?"selected":""}>${t}</option>`).join("")}</select></label><label class="f">Kategori${katSel(b,"data-x").replace(' data-x="'+esc(b.id)+'"',' name="kat"')}</label><label class="f">Okuma planındaki kitap<select name="kitap"><option value="">Yok</option>${okK().map(x=>`<option value="${esc(x.id)}" ${b.kitap===x.id?"selected":""}>${esc(x.ad)}</option>`).join("")}</select></label>
         <div class="row end"><button type="button" class="btn quiet" data-act="bduz" data-id="${esc(b.id)}">Vazgeç</button><button class="btn main">Kaydet</button></div></form></div>`}).join(""):`<div class="empty">${q?"Aramaya uyan belge yok.":(DPAN?"Bu kategoride henüz belge yok. Yukarıdan PDF yüklersen doğrudan buraya eklenir; başka bir belgeyi ··· › Düzenle ile buraya taşıyabilirsin.":"Henüz belge yok. Okuyacağın makaleleri ve kitapları PDF olarak yükle.")}</div>`}</div>${DPAN?"</div>":""}`}
-  return band("okuma",`${K.length?`${dn}/${K.length} kitap okundu · `:""}${B.length} belge`)+`<div class="wrap">${head}${body}</div>`}
+  return `<div class="ok-ust"><span>${K.length?`${dn}/${K.length} kitap okundu · `:""}${B.length} belge</span></div>${head}${body}`}
+// Eski #okuma adresi: kitaplık artık okuma işinin sayfasında
+function vOkuma(){const w=okumaIsi();if(w){location.replace("#is-"+w.id);return ""}
+  return band("okuma")+`<div class="wrap"><div class="empty">Kitaplık artık <b>Okuma</b> türündeki işlerin sayfasında. Kitaplarını ve PDF'lerini toplamak için Plan'dan <b>Okuma</b> türünde bir iş aç. <a href="#plan">Plan'a git</a></div></div>`}
+function okIsBolum(w){okIs=w.id;return `<section class="okis" aria-label="${esc(w.ad)} kitaplığı">${okIcerik()}</section>`}
 function okBugun(){const now=simdi(),B=(S.belgeler||[]).filter(b=>b.durum==="okunuyor").slice(0,3);if(!now.length&&!B.length)return "";
-  return `<div class="card"><div class="grp-h" style="padding-top:0"><span class="dot" style="--c:${RENK.lacivert}"></span><a href="#okuma">Okuma</a><small>günde 25 dk</small></div>
-   ${now.map(k=>`<a class="ext" href="${k.belge?"#oku-"+esc(k.belge):"#okuma"}"><span class="dot" style="--c:${RENK.lacivert}"></span><span><b>${esc(k.ad)}</b><small>${esc(k.yazar||"")}${k.sayfa?` · s. ${k.kalan||0}/${k.sayfa}`:""}${k.durum==="sirada"?" · bugün başlıyor":""}</small></span><span aria-hidden="true">›</span></a>`).join("")}
+  return `<div class="card"><div class="grp-h" style="padding-top:0"><span class="dot" style="--c:${RENK.lacivert}"></span><a href="#is-${esc((okumaIsi()||{}).id||"plan")}">Okuma</a><small>günde 25 dk</small></div>
+   ${now.map(k=>`<a class="ext" href="${k.belge?"#oku-"+esc(k.belge):"#is-"+esc(k.is||"")}"><span class="dot" style="--c:${RENK.lacivert}"></span><span><b>${esc(k.ad)}</b><small>${esc(k.yazar||"")}${k.sayfa?` · s. ${k.kalan||0}/${k.sayfa}`:""}${k.durum==="sirada"?" · bugün başlıyor":""}</small></span><span aria-hidden="true">›</span></a>`).join("")}
    ${B.map(b=>`<a class="ext" href="#oku-${esc(b.id)}"><span class="dot" style="--c:${RENK.mor}"></span><span><b>${esc(b.ad)}</b><small>${esc(b.tur||"")}${b.sayfaSay?` · s. ${b.kalinan||1}/${b.sayfaSay}`:""}</small></span><span aria-hidden="true">›</span></a>`).join("")}</div>`}
 function setK(k,v){const was=k.durum;k.durum=v;k.son=nowISO();if(v==="okunuyor"&&!k.baslama)k.baslama=today();if(v==="bitti"){k.bitis=nowISO();if(k.sayfa)k.kalan=k.sayfa}else k.bitis="";save();render();if(v==="bitti"&&was!=="bitti")toast(`${k.ad} bitti · Arşiv'e geçti`)}
-function setB(b,v){b.durum=v;b.bitis=v==="bitti"?nowISO():"";save();if(route==="okuma")render();if(v==="bitti")toast("Belge okundu · Arşiv'e geçti")}
+function setB(b,v){b.durum=v;b.bitis=v==="bitti"?nowISO():"";save();if(route==="okuma"||route==="is")render();if(v==="bitti")toast("Belge okundu · Arşiv'e geçti")}
 document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset.kst){const k=kBy(t.dataset.kst);if(k)setK(k,t.value)}
   else if(t.dataset.kkat){const k=kBy(t.dataset.kkat);if(k){k.kat=t.value;save();render();toast(t.value?`${k.ad} → ${katBy(t.value).ad}`:"Kategori kaldırıldı")}}
@@ -177,12 +185,12 @@ document.addEventListener("click",e=>{const ot=e.target.closest("[data-ot]");if(
     driveToken().then(async()=>{let n=0;for(const b of L){const f=await IDB.get(fkey(b.id));if(f&&await toDrive(b,f))n++}toast(n?`${n} belge Drive'a yüklendi`:"Yüklenemedi")}).catch(()=>{a.disabled=false;toast("Drive izni alınamadı")})}
   if(a.dataset.act==="bdrive"){const b=bBy(a.dataset.id);if(b)IDB.get(fkey(b.id)).then(f=>{if(f)toDrive(b,f);else toast("PDF bu cihazda yok")})}});
 document.addEventListener("submit",e=>{const f=e.target;
-  if(f.id==="f-kitap"){e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const K=S.kitaplar;const as=+d.asama||0;const mx=K.filter(k=>k.asama===as).reduce((x,k)=>Math.max(x,+k.sira||0),0);
-    K.push({id:uid(),sira:Math.floor(mx)+1,ad:d.ad.trim(),yazar:(d.yazar||"").trim(),asama:as,tur:(d.tur||"Ana liste").trim(),ps:d.ps||"",pe:d.pe||"",kat:d.kat||"",not:"",durum:"sirada",sayfa:0,kalan:0,baslama:"",bitis:"",belge:""});
+  if(f.id==="f-kitap"){e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const K=S.kitaplar;const as=+d.asama||0;const mx=okK().filter(k=>k.asama===as).reduce((x,k)=>Math.max(x,+k.sira||0),0);
+    K.push({id:uid(),sira:Math.floor(mx)+1,ad:d.ad.trim(),yazar:(d.yazar||"").trim(),asama:as,tur:(d.tur||"Ana liste").trim(),ps:d.ps||"",pe:d.pe||"",kat:d.kat||"",not:"",durum:"sirada",sayfa:0,kalan:0,baslama:"",bitis:"",belge:"",is:okIs||((okumaIsi()||{}).id||"")});
     K.sort((a,b)=>(a.asama||9)-(b.asama||9)||(+a.sira)-(+b.sira));save();render();toast("Kitap eklendi")}
   if(f.id==="f-kat"){e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const ad=(d.ad||"").trim();if(!ad)return;
     if(kats(okTab).some(c=>c.ad.toLocaleLowerCase("tr")===ad.toLocaleLowerCase("tr"))){toast("Bu adda bir kategori zaten var");return}
-    const c={id:uid(),ad,renk:d.renk||"lacivert",tip:okTab};S.kategoriler.push(c);katYeni=false;okAc[okTab]=c.id;save();render();toast(`${ad} kategorisi eklendi`);return}
+    const c={id:uid(),ad,renk:d.renk||"lacivert",tip:okTab,is:okIs};S.kategoriler.push(c);katYeni=false;okAc[okTab]=c.id;save();render();toast(`${ad} kategorisi eklendi`);return}
   if(f.id==="f-katduz"){e.preventDefault();const c=katBy(f.dataset.id);if(!c)return;const d=Object.fromEntries(new FormData(f).entries());c.ad=(d.ad||"").trim()||c.ad;c.renk=d.renk||c.renk;save();render();toast("Kaydedildi");return}
   if(f.classList.contains("f-belge")){e.preventDefault();const b=bBy(f.dataset.id);if(!b)return;const d=Object.fromEntries(new FormData(f).entries());
     Object.assign(b,{ad:d.ad.trim(),yazar:(d.yazar||"").trim(),tur:d.tur,kat:d.kat||""});(S.kitaplar||[]).forEach(k=>{if(k.belge===b.id&&k.id!==d.kitap)k.belge=""});b.kitap=d.kitap||"";if(d.kitap){const k=kBy(d.kitap);if(k)k.belge=b.id}save();render();toast("Kaydedildi")}});
@@ -198,9 +206,9 @@ const KAGIT={gunduz:"Gündüz",sepya:"Sepya",gece:"Gece"};
 const darkOn=()=>{const r=document.documentElement.getAttribute("data-theme");return r==="dark"||(r!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
 const kagit=()=>{const v=ls.get("mecmua-kagit");return KAGIT[v]?v:(darkOn()?"gece":"gunduz")};
 const R={b:null,doc:null,scale:1,fit:true,pages:[],io:null,cur:1,renk:"sari",focus:null};
-function vOku(){const b=bBy(arg);if(!b)return `<div class="wrap"><div class="empty">Belge bulunamadı. <a href="#okuma">Okumalarım'a dön</a></div></div>`;
+function vOku(){const b=bBy(arg);if(!b)return `<div class="wrap"><div class="empty">Belge bulunamadı. <a href="#plan">Plan'a dön</a></div></div>`;
   const n=(b.isaretler||[]).length;
-  return `<div class="rd" id="rd" data-kagit="${kagit()}"><div class="rd-bar"><a class="btn quiet rd-back" href="#okuma" aria-label="Okumalarım'a dön">‹ Okumalarım</a><b class="rd-t" title="${esc(b.ad)}">${esc(b.ad)}</b>
+  return `<div class="rd" id="rd" data-kagit="${kagit()}"><div class="rd-bar"><a class="btn quiet rd-back" href="#is-${esc(b.is||"")}" aria-label="${esc((isBy(b.is)||{ad:"Kitaplık"}).ad)} kitaplığına dön">‹ ${esc((isBy(b.is)||{ad:"Kitaplık"}).ad)}</a><b class="rd-t" title="${esc(b.ad)}">${esc(b.ad)}</b>
    <span class="rd-pg"><input id="rd-p" type="number" min="1" value="${b.kalinan||1}" aria-label="Sayfa"><span>/ <span id="rd-n">${b.sayfaSay||"…"}</span></span></span>
    <button type="button" class="btn sec rd-kg" data-act="kagit" aria-label="Kâğıt tonu: ${KAGIT[kagit()]}"><span class="kg-dot" aria-hidden="true"></span>${KAGIT[kagit()]}</button>
    <button type="button" class="btn sec rd-nt" data-act="rdpanel" aria-expanded="true">Notlar <span class="nt-c" id="rd-nc">${n}</span></button></div>

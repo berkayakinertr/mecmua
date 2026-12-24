@@ -830,6 +830,10 @@ a.ext{text-decoration:none;color:var(--ink)}
 a.ext:hover b{color:var(--acc)}
 a.ext small{display:block;color:var(--muted)}
 
+/* ===== Kitaplık okuma işinin sayfasında ===== */
+.okis{display:flex;flex-direction:column;gap:16px;margin-bottom:22px}
+.ok-ust{font:500 13px var(--ui);color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -920,7 +924,14 @@ function seed(){if(user&&!isOwner(user))return seedBos();const t=today();return{
   ],
   gorevler:[]}}
 let S=null;
-function load(){try{S=JSON.parse(ls.get(VK)||"null")}catch(e){S=null}if(!S||!Array.isArray(S.isler))S=seed();S.hedefler=S.hedefler||[];S.gorevler=S.gorevler||[];S.kitaplar=S.kitaplar||[];S.kategoriler=S.kategoriler||[];S.gufte=S.gufte||{};S.belgeler=S.belgeler||[];S.mig=S.mig||{};S.gorevler.forEach(g=>{if(!g.durum)g.durum=g.done?"bitti":"yapilacak"});const yetim=S.gorevler.filter(g=>!isBy(g.is));if(yetim.length){const w=genelIs();yetim.forEach(g=>g.is=w.id);yetimKaydet=true}}
+function load(){try{S=JSON.parse(ls.get(VK)||"null")}catch(e){S=null}if(!S||!Array.isArray(S.isler))S=seed();S.hedefler=S.hedefler||[];S.gorevler=S.gorevler||[];S.kitaplar=S.kitaplar||[];S.kategoriler=S.kategoriler||[];S.gufte=S.gufte||{};S.belgeler=S.belgeler||[];S.mig=S.mig||{};S.gorevler.forEach(g=>{if(!g.durum)g.durum=g.done?"bitti":"yapilacak"});const yetim=S.gorevler.filter(g=>!isBy(g.is));if(yetim.length){const w=genelIs();yetim.forEach(g=>g.is=w.id);yetimKaydet=true}if(okAta())yetimKaydet=true}
+// Sürüm 14: işi olmayan kitap, belge ve kategorileri bir okuma işine bağla (yoksa "Okuma" işi açılır).
+// İlk taşımadan önce bu cihazda bir yedek alınır (mecmua-yedek-okuma). Hiçbir kayıt silinmez; yalnız "is" alanı eklenir.
+function okAta(){const L=[...(S.kitaplar||[]),...(S.belgeler||[]),...(S.kategoriler||[])].filter(x=>!x.is||!isBy(x.is));if(!L.length)return false;
+  try{if(!ls.get("mecmua-yedek-okuma"))ls.set("mecmua-yedek-okuma",JSON.stringify({tarih:nowISO(),kitaplar:S.kitaplar||[],belgeler:S.belgeler||[],kategoriler:S.kategoriler||[]}))}catch(e){}
+  let w=S.isler.find(x=>x.kalip==="okuma"&&x.durum!=="bitti")||S.isler.find(x=>x.kalip==="okuma");
+  if(!w){w={id:isBy("okuma")?uid():"okuma",ad:"Okuma",kalip:"okuma",durum:"aktif",renk:"lacivert",hedef:"",url:"",not:"Kitaplar ve PDF belgeler.",acik:false,olusma:today()};S.isler.push(w)}
+  L.forEach(x=>x.is=w.id);return true}
 let yetimKaydet=false;
 let pushT=null;
 function save(){ls.set(VK,JSON.stringify(S));ls.set(TK,String(Date.now()));clearTimeout(pushT);pushT=setTimeout(push,1200)}
@@ -998,12 +1009,12 @@ const ICON={
   okuma:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>',
   arsiv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
   arti:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'};
-const NAV=["bugun","plan","takvim","okuma","hafta","arsiv"];
+const NAV=["bugun","plan","takvim","hafta","arsiv"];
 function drawNav(){
   const ok=user&&member;
   const cur=route==="is"?"plan":route;
   $("tabs").innerHTML=ok?NAV.map(k=>`<a class="tab" href="#${k}" title="${esc(PAGES[k][0])}"${cur===k?' aria-current="page"':""}>${ICON[k]}<span class="tl">${esc(PAGES[k][0])}</span></a>`).join(""):"";
-  $("bar").innerHTML=ok?NAV.filter(k=>!["hafta","arsiv"].includes(k)).map(k=>`<a href="#${k}"${cur===k?' aria-current="page"':""}>${ICON[k]}${esc(k==="hafta"?"Hafta":PAGES[k][0])}</a>`).join(""):"";
+  $("bar").innerHTML=ok?NAV.filter(k=>k!=="arsiv").map(k=>`<a href="#${k}"${cur===k?' aria-current="page"':""}>${ICON[k]}${esc(k==="hafta"?"Hafta":PAGES[k][0])}</a>`).join(""):"";
   $("bar").hidden=!ok;$("add-b").hidden=!ok;$("ara-b").hidden=!ok;
   const a=$("acc");
   if(!user){a.innerHTML="";return}
@@ -1115,7 +1126,7 @@ function vIs(){const w=isBy(arg);if(!w)return band("plan")+`<div class="wrap"><d
     if(w.url.startsWith(SILSILE)){const p=arapca();const days=p?p.days.filter(D=>D.date>=t).sort((a,b)=>a.date<b.date?-1:1).slice(0,5):[];
       dis+=`<div class="card"><h2>Silsiletü'l-Lisan Takvim'i <small>sonraki günler</small></h2>${days.length?days.map(D=>`<div class="grp"><div class="grp-h">${esc(fmt(D.date))}<small>${esc(rel(D.date))}</small></div>${extRows(arapcaGun(D.date))}</div>`).join(""):`<div class="empty">Silsiletü'l-Lisan Takvim'inde yaklaşan gün yok ya da henüz eşitlenmedi.</div>`}<p class="muted" style="font-size:13px;margin:10px 0 0">İşaretlemeleri Silsiletü'l-Lisan'da yaparsın; burada her girişte güncellenir.</p></div>`}}
   return `<section class="band"><div class="band-in"><div><div class="is-head"><span class="dot" style="--c:${col(w)}"></span><span class="chip">${esc(KALIP[w.kalip]?KALIP[w.kalip].ad:"")}</span><span class="chip${w.durum==="aktif"?" on":""}">${esc(DURUM[w.durum])}</span><button type="button" class="btn sec" data-act="ayar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Ayarlar</button>${kzAday(w).length?`<button type="button" class="btn sec" data-act="kaydir" data-id="${esc(w.id)}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13M12 3l4 4-4 4M21 17H8M12 13l-4 4 4 4"/></svg>Planı kaydır</button>`:""}</div><h1>${esc(w.ad)}</h1><p>${esc(w.not||"")}</p></div></div></section>
-  <div class="wrap">${w.tasinacak?`<div class="note">${esc(w.tasinacak)}</div>`:""}${dis}
+  <div class="wrap">${w.tasinacak?`<div class="note">${esc(w.tasinacak)}</div>`:""}${dis}${w.kalip==="okuma"?okIsBolum(w):""}
   <div class="cols"><div class="card"><h2>Görevler <small>${G.filter(g=>g.done).length}/${G.length}</small></h2>${upH||`<div class="empty">Yaklaşan görev yok.</div>`}
     <details style="margin-top:12px" ${G.length?"":"open"}><summary class="btn">Görev ekle</summary><form id="f-gorev" data-is="${esc(w.id)}" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"><div class="row"><label class="f" style="flex-basis:100%">Görev<input name="ad" required placeholder="Ör. Bahar Bitti Güz Bitti · miyan"></label><label class="f">Tarih<input name="tarih" type="date" value="${t}" required></label><label class="f">Süre (dk)<input name="min" type="number" min="0" step="5"></label><label class="f">Tekrar<select name="tekrar"><option value="0">Bir kez</option><option value="1">Her gün</option><option value="7">Her hafta</option></select></label><label class="f">Kaç kez<input name="kac" type="number" min="1" max="120" value="1"></label></div>
      <div class="row"><label class="f">Bağlantı<input name="h" placeholder="https:// ya da #is-..."></label><label class="f">Not<input name="not"></label></div>
@@ -1335,19 +1346,23 @@ async function getPdf(b,izin){let f=await IDB.get(fkey(b.id));if(f)return f;if(b
 // bu cihazda kayıtlı PDF'ler (Drive'a yüklenmemiş belgelerin nerede durduğunu göstermek için)
 let HERE=new Set(),hereT=0;
 async function scanHere(){if(Date.now()-hereT<1500)return;hereT=Date.now();const n=new Set();for(const b of S.belgeler||[]){if(await IDB.get(fkey(b.id)))n.add(b.id)}
-  const ch=[...n].join()!==[...HERE].join();HERE=n;if(ch&&route==="okuma")render()}
+  const ch=[...n].join()!==[...HERE].join();HERE=n;if(ch&&(route==="okuma"||route==="is"))render()}
 
 // --- Yükleme
 async function addFiles(files,o){o=o||{};if(driveOn())driveToken().catch(()=>{});const L=[...files].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
   if(!L.length){toast("Yalnız PDF dosyaları yüklenebilir");return}
-  for(const f of L){const b={id:uid(),ad:f.name.replace(/\.pdf$/i,""),tur:o.tur||"Makale",yazar:"",kaynak:"yerel",driveId:"",boyut:f.size,sayfaSay:0,kalinan:1,durum:"sirada",eklenme:nowISO(),bitis:"",kitap:o.kitap||"",kat:o.kat||"",isaretler:[]};
+  for(const f of L){const b={id:uid(),ad:f.name.replace(/\.pdf$/i,""),tur:o.tur||"Makale",yazar:"",kaynak:"yerel",driveId:"",boyut:f.size,sayfaSay:0,kalinan:1,durum:"sirada",eklenme:nowISO(),bitis:"",kitap:o.kitap||"",kat:o.kat||"",isaretler:[],is:o.is||okIs||((okumaIsi()||{}).id||"")};
     await IDB.put(fkey(b.id),f);HERE.add(b.id);S.belgeler.unshift(b);if(o.kitap){const k=kBy(o.kitap);if(k)k.belge=b.id}save();render();toast(`${b.ad} yüklendi`);toDrive(b,f)}}
 
 // --- Okumalarım sayfası
 let okTab="kitap",okF="hepsi",okQ="",okOpen=null,okG="asama",katYeni=false;const okAc={kitap:undefined,belge:null};
 // --- Kategoriler (kutucuklar)
 const KRENK=["lacivert","zumrut","mor","bordo","kehribar","turkuaz","gul","gri"];
-const kats=t=>(S.kategoriler=S.kategoriler||[]).filter(c=>c.tip===t);
+// Sürüm 14: kitaplık okuma kalıbındaki işlerin içinde; her okuma işinin kendi kitapları, belgeleri, kategorileri var (x.is)
+let okIs="";
+function okumaIsi(){return S.isler.find(w=>w.kalip==="okuma"&&w.durum!=="bitti")||S.isler.find(w=>w.kalip==="okuma")||null}
+const okK=()=>(S.kitaplar||[]).filter(k=>k.is===okIs),okB=()=>(S.belgeler||[]).filter(b=>b.is===okIs);
+const kats=t=>(S.kategoriler=S.kategoriler||[]).filter(c=>c.tip===t&&(!okIs||c.is===okIs));
 const katBy=id=>(S.kategoriler||[]).find(c=>c.id===id);
 const harf=t=>String(t||"?").trim().charAt(0).toLocaleUpperCase("tr")||"?";
 const ARENK=["gri","zumrut","lacivert","mor","bordo","kehribar"];
@@ -1369,7 +1384,7 @@ function katSel(x,attr){const C=kats(okTab==="kitap"?"kitap":"belge");return `<s
 const sz=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
 const kSel=k=>`<select class="st st-${k.durum==="okunuyor"?"devam":k.durum==="bitti"?"bitti":"yapilacak"}" data-kst="${esc(k.id)}" aria-label="Durum: ${esc(k.ad)}">${Object.entries(KD).map(([v,t])=>`<option value="${v}" ${k.durum===v?"selected":""}>${t}</option>`).join("")}</select>`;
 const bSel=b=>`<select class="st st-${b.durum==="okunuyor"?"devam":b.durum==="bitti"?"bitti":"yapilacak"}" data-bst="${esc(b.id)}" aria-label="Durum: ${esc(b.ad)}">${Object.entries(KD).map(([v,t])=>`<option value="${v}" ${b.durum===v?"selected":""}>${t}</option>`).join("")}</select>`;
-function simdi(){const K=S.kitaplar||[];const t=today();const on=K.filter(k=>k.durum==="okunuyor");if(on.length)return on;
+function simdi(K){K=K||S.kitaplar||[];const t=today();const on=K.filter(k=>k.durum==="okunuyor");if(on.length)return on;
   const p=K.find(k=>k.durum==="sirada"&&k.ps&&k.ps<=t&&(!k.pe||k.pe>=t))||K.filter(k=>k.durum==="sirada"&&k.ps&&k.ps>t).sort((a,b)=>a.ps<b.ps?-1:1)[0];return p?[p]:[]}
 function kCard(k){const pct=k.sayfa?Math.min(100,Math.round((k.kalan||0)/k.sayfa*100)):0;const b=k.belge&&bBy(k.belge);
   return `<div class="now"><div class="now-h"><div><b>${esc(k.ad)}</b><span class="muted">${esc(k.yazar||"")}</span></div>${kSel(k)}</div>
@@ -1379,12 +1394,12 @@ function kCard(k){const pct=k.sayfa?Math.min(100,Math.round((k.kalan||0)/k.sayfa
     <span class="muted" style="font-size:13px">${k.sayfa?`%${pct}`:"Sayfa sayısını yazınca ilerleme görünür."}</span>
     <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${b?`<a class="btn" href="#oku-${esc(b.id)}">PDF'i aç</a>`:`<label class="btn">PDF ekle<input type="file" accept="application/pdf" hidden data-up-kitap="${esc(k.id)}"></label>`}</span></div></div>`}
 let DL=[],DPAN=false;
-function vOkuma(){migrate();const K=S.kitaplar||[],B=S.belgeler||[];const q=okQ.trim().toLocaleLowerCase("tr");const m=s=>!q||String(s||"").toLocaleLowerCase("tr").includes(q);
+function okIcerik(){migrate();if(okAta())setTimeout(save);const K=okK(),B=okB();const q=okQ.trim().toLocaleLowerCase("tr");const m=s=>!q||String(s||"").toLocaleLowerCase("tr").includes(q);
   const dn=K.filter(k=>k.durum==="bitti").length;
   const head=`<div class="row" style="justify-content:space-between;align-items:center"><div class="seg" role="group" aria-label="Görünüm"><button type="button" data-ot="kitap" aria-pressed="${okTab==="kitap"}">Kitaplar <small>${K.length}</small></button><button type="button" data-ot="belge" aria-pressed="${okTab==="belge"}">Belgeler <small>${B.length}</small></button></div>
    <div class="search" style="flex:1;max-width:420px"><input id="ok-q" type="search" placeholder="${okTab==="kitap"?"Kitap ya da yazar ara":"Belge, yazar ya da not ara"}" value="${esc(okQ)}" aria-label="Ara"></div></div>`;
   let body="";
-  if(okTab==="kitap"){const now=simdi();
+  if(okTab==="kitap"){const now=simdi(K).filter(k=>k.is===okIs);
     const L=K.filter(k=>(okF==="hepsi"||k.durum===okF)&&(m(k.ad)||m(k.yazar)||m(k.not)));
     const A={};L.forEach(k=>(A[k.asama||0]=A[k.asama||0]||[]).push(k));
     const curA=now[0]&&now[0].asama;
@@ -1410,15 +1425,19 @@ function vOkuma(){migrate();const K=S.kitaplar||[],B=S.belgeler||[];const q=okQ.
       return `<div class="doc"><button type="button" class="doc-more" data-act="bmenu" data-id="${esc(b.id)}" aria-label="Belge seçenekleri" aria-haspopup="true" aria-expanded="false">···</button><div class="doc-menu" id="bm-${esc(b.id)}" hidden><button type="button" data-act="bduz" data-id="${esc(b.id)}">Düzenle</button>${driveOn()&&b.kaynak!=="drive"?`<button type="button" data-act="bdrive" data-id="${esc(b.id)}">Drive'a yükle</button>`:""}<button type="button" class="warn" data-act="bsil" data-id="${esc(b.id)}">Sil</button></div><a class="doc-a" href="#oku-${esc(b.id)}"><span class="doc-ic" aria-hidden="true">PDF</span><span class="doc-t"><b>${esc(b.ad)}</b><small>${esc(b.tur||"")}${b.yazar?" · "+esc(b.yazar):""}${k?" · "+esc(k.ad):""}</small></span></a>${kc&&okAc.belge!==kc.id?`<span class="kat-ch" style="--c:${RENK[kc.renk]||RENK.lacivert}">${esc(kc.ad)}</span>`:""}
        <div class="prog"><i style="width:${pct}%"></i></div>
        <div class="doc-m"><small>${b.sayfaSay?`s. ${b.kalinan||1}/${b.sayfaSay}`:"Henüz açılmadı"} · ${n} işaret · ${esc(sz(b.boyut||0))} · ${b.durumDrive?"Drive'a yükleniyor…":b.kaynak==="drive"?"Drive":HERE.has(b.id)?"Yalnız bu cihazda":"Başka cihazda"}</small>${bSel(b)}</div>
-       <form class="f-belge doc-f" id="bf-${esc(b.id)}" hidden data-id="${esc(b.id)}" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><label class="f">Ad<input name="ad" value="${esc(b.ad)}" required></label><label class="f">Yazar<input name="yazar" value="${esc(b.yazar||"")}"></label><label class="f">Tür<select name="tur">${BTUR.map(t=>`<option ${b.tur===t?"selected":""}>${t}</option>`).join("")}</select></label><label class="f">Kategori${katSel(b,"data-x").replace(' data-x="'+esc(b.id)+'"',' name="kat"')}</label><label class="f">Okuma planındaki kitap<select name="kitap"><option value="">Yok</option>${(S.kitaplar||[]).map(x=>`<option value="${esc(x.id)}" ${b.kitap===x.id?"selected":""}>${esc(x.ad)}</option>`).join("")}</select></label>
+       <form class="f-belge doc-f" id="bf-${esc(b.id)}" hidden data-id="${esc(b.id)}" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><label class="f">Ad<input name="ad" value="${esc(b.ad)}" required></label><label class="f">Yazar<input name="yazar" value="${esc(b.yazar||"")}"></label><label class="f">Tür<select name="tur">${BTUR.map(t=>`<option ${b.tur===t?"selected":""}>${t}</option>`).join("")}</select></label><label class="f">Kategori${katSel(b,"data-x").replace(' data-x="'+esc(b.id)+'"',' name="kat"')}</label><label class="f">Okuma planındaki kitap<select name="kitap"><option value="">Yok</option>${okK().map(x=>`<option value="${esc(x.id)}" ${b.kitap===x.id?"selected":""}>${esc(x.ad)}</option>`).join("")}</select></label>
         <div class="row end"><button type="button" class="btn quiet" data-act="bduz" data-id="${esc(b.id)}">Vazgeç</button><button class="btn main">Kaydet</button></div></form></div>`}).join(""):`<div class="empty">${q?"Aramaya uyan belge yok.":(DPAN?"Bu kategoride henüz belge yok. Yukarıdan PDF yüklersen doğrudan buraya eklenir; başka bir belgeyi ··· › Düzenle ile buraya taşıyabilirsin.":"Henüz belge yok. Okuyacağın makaleleri ve kitapları PDF olarak yükle.")}</div>`}</div>${DPAN?"</div>":""}`}
-  return band("okuma",`${K.length?`${dn}/${K.length} kitap okundu · `:""}${B.length} belge`)+`<div class="wrap">${head}${body}</div>`}
+  return `<div class="ok-ust"><span>${K.length?`${dn}/${K.length} kitap okundu · `:""}${B.length} belge</span></div>${head}${body}`}
+// Eski #okuma adresi: kitaplık artık okuma işinin sayfasında
+function vOkuma(){const w=okumaIsi();if(w){location.replace("#is-"+w.id);return ""}
+  return band("okuma")+`<div class="wrap"><div class="empty">Kitaplık artık <b>Okuma</b> türündeki işlerin sayfasında. Kitaplarını ve PDF'lerini toplamak için Plan'dan <b>Okuma</b> türünde bir iş aç. <a href="#plan">Plan'a git</a></div></div>`}
+function okIsBolum(w){okIs=w.id;return `<section class="okis" aria-label="${esc(w.ad)} kitaplığı">${okIcerik()}</section>`}
 function okBugun(){const now=simdi(),B=(S.belgeler||[]).filter(b=>b.durum==="okunuyor").slice(0,3);if(!now.length&&!B.length)return "";
-  return `<div class="card"><div class="grp-h" style="padding-top:0"><span class="dot" style="--c:${RENK.lacivert}"></span><a href="#okuma">Okuma</a><small>günde 25 dk</small></div>
-   ${now.map(k=>`<a class="ext" href="${k.belge?"#oku-"+esc(k.belge):"#okuma"}"><span class="dot" style="--c:${RENK.lacivert}"></span><span><b>${esc(k.ad)}</b><small>${esc(k.yazar||"")}${k.sayfa?` · s. ${k.kalan||0}/${k.sayfa}`:""}${k.durum==="sirada"?" · bugün başlıyor":""}</small></span><span aria-hidden="true">›</span></a>`).join("")}
+  return `<div class="card"><div class="grp-h" style="padding-top:0"><span class="dot" style="--c:${RENK.lacivert}"></span><a href="#is-${esc((okumaIsi()||{}).id||"plan")}">Okuma</a><small>günde 25 dk</small></div>
+   ${now.map(k=>`<a class="ext" href="${k.belge?"#oku-"+esc(k.belge):"#is-"+esc(k.is||"")}"><span class="dot" style="--c:${RENK.lacivert}"></span><span><b>${esc(k.ad)}</b><small>${esc(k.yazar||"")}${k.sayfa?` · s. ${k.kalan||0}/${k.sayfa}`:""}${k.durum==="sirada"?" · bugün başlıyor":""}</small></span><span aria-hidden="true">›</span></a>`).join("")}
    ${B.map(b=>`<a class="ext" href="#oku-${esc(b.id)}"><span class="dot" style="--c:${RENK.mor}"></span><span><b>${esc(b.ad)}</b><small>${esc(b.tur||"")}${b.sayfaSay?` · s. ${b.kalinan||1}/${b.sayfaSay}`:""}</small></span><span aria-hidden="true">›</span></a>`).join("")}</div>`}
 function setK(k,v){const was=k.durum;k.durum=v;k.son=nowISO();if(v==="okunuyor"&&!k.baslama)k.baslama=today();if(v==="bitti"){k.bitis=nowISO();if(k.sayfa)k.kalan=k.sayfa}else k.bitis="";save();render();if(v==="bitti"&&was!=="bitti")toast(`${k.ad} bitti · Arşiv'e geçti`)}
-function setB(b,v){b.durum=v;b.bitis=v==="bitti"?nowISO():"";save();if(route==="okuma")render();if(v==="bitti")toast("Belge okundu · Arşiv'e geçti")}
+function setB(b,v){b.durum=v;b.bitis=v==="bitti"?nowISO():"";save();if(route==="okuma"||route==="is")render();if(v==="bitti")toast("Belge okundu · Arşiv'e geçti")}
 document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset.kst){const k=kBy(t.dataset.kst);if(k)setK(k,t.value)}
   else if(t.dataset.kkat){const k=kBy(t.dataset.kkat);if(k){k.kat=t.value;save();render();toast(t.value?`${k.ad} → ${katBy(t.value).ad}`:"Kategori kaldırıldı")}}
@@ -1446,12 +1465,12 @@ document.addEventListener("click",e=>{const ot=e.target.closest("[data-ot]");if(
     driveToken().then(async()=>{let n=0;for(const b of L){const f=await IDB.get(fkey(b.id));if(f&&await toDrive(b,f))n++}toast(n?`${n} belge Drive'a yüklendi`:"Yüklenemedi")}).catch(()=>{a.disabled=false;toast("Drive izni alınamadı")})}
   if(a.dataset.act==="bdrive"){const b=bBy(a.dataset.id);if(b)IDB.get(fkey(b.id)).then(f=>{if(f)toDrive(b,f);else toast("PDF bu cihazda yok")})}});
 document.addEventListener("submit",e=>{const f=e.target;
-  if(f.id==="f-kitap"){e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const K=S.kitaplar;const as=+d.asama||0;const mx=K.filter(k=>k.asama===as).reduce((x,k)=>Math.max(x,+k.sira||0),0);
-    K.push({id:uid(),sira:Math.floor(mx)+1,ad:d.ad.trim(),yazar:(d.yazar||"").trim(),asama:as,tur:(d.tur||"Ana liste").trim(),ps:d.ps||"",pe:d.pe||"",kat:d.kat||"",not:"",durum:"sirada",sayfa:0,kalan:0,baslama:"",bitis:"",belge:""});
+  if(f.id==="f-kitap"){e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const K=S.kitaplar;const as=+d.asama||0;const mx=okK().filter(k=>k.asama===as).reduce((x,k)=>Math.max(x,+k.sira||0),0);
+    K.push({id:uid(),sira:Math.floor(mx)+1,ad:d.ad.trim(),yazar:(d.yazar||"").trim(),asama:as,tur:(d.tur||"Ana liste").trim(),ps:d.ps||"",pe:d.pe||"",kat:d.kat||"",not:"",durum:"sirada",sayfa:0,kalan:0,baslama:"",bitis:"",belge:"",is:okIs||((okumaIsi()||{}).id||"")});
     K.sort((a,b)=>(a.asama||9)-(b.asama||9)||(+a.sira)-(+b.sira));save();render();toast("Kitap eklendi")}
   if(f.id==="f-kat"){e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const ad=(d.ad||"").trim();if(!ad)return;
     if(kats(okTab).some(c=>c.ad.toLocaleLowerCase("tr")===ad.toLocaleLowerCase("tr"))){toast("Bu adda bir kategori zaten var");return}
-    const c={id:uid(),ad,renk:d.renk||"lacivert",tip:okTab};S.kategoriler.push(c);katYeni=false;okAc[okTab]=c.id;save();render();toast(`${ad} kategorisi eklendi`);return}
+    const c={id:uid(),ad,renk:d.renk||"lacivert",tip:okTab,is:okIs};S.kategoriler.push(c);katYeni=false;okAc[okTab]=c.id;save();render();toast(`${ad} kategorisi eklendi`);return}
   if(f.id==="f-katduz"){e.preventDefault();const c=katBy(f.dataset.id);if(!c)return;const d=Object.fromEntries(new FormData(f).entries());c.ad=(d.ad||"").trim()||c.ad;c.renk=d.renk||c.renk;save();render();toast("Kaydedildi");return}
   if(f.classList.contains("f-belge")){e.preventDefault();const b=bBy(f.dataset.id);if(!b)return;const d=Object.fromEntries(new FormData(f).entries());
     Object.assign(b,{ad:d.ad.trim(),yazar:(d.yazar||"").trim(),tur:d.tur,kat:d.kat||""});(S.kitaplar||[]).forEach(k=>{if(k.belge===b.id&&k.id!==d.kitap)k.belge=""});b.kitap=d.kitap||"";if(d.kitap){const k=kBy(d.kitap);if(k)k.belge=b.id}save();render();toast("Kaydedildi")}});
@@ -1467,9 +1486,9 @@ const KAGIT={gunduz:"Gündüz",sepya:"Sepya",gece:"Gece"};
 const darkOn=()=>{const r=document.documentElement.getAttribute("data-theme");return r==="dark"||(r!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
 const kagit=()=>{const v=ls.get("mecmua-kagit");return KAGIT[v]?v:(darkOn()?"gece":"gunduz")};
 const R={b:null,doc:null,scale:1,fit:true,pages:[],io:null,cur:1,renk:"sari",focus:null};
-function vOku(){const b=bBy(arg);if(!b)return `<div class="wrap"><div class="empty">Belge bulunamadı. <a href="#okuma">Okumalarım'a dön</a></div></div>`;
+function vOku(){const b=bBy(arg);if(!b)return `<div class="wrap"><div class="empty">Belge bulunamadı. <a href="#plan">Plan'a dön</a></div></div>`;
   const n=(b.isaretler||[]).length;
-  return `<div class="rd" id="rd" data-kagit="${kagit()}"><div class="rd-bar"><a class="btn quiet rd-back" href="#okuma" aria-label="Okumalarım'a dön">‹ Okumalarım</a><b class="rd-t" title="${esc(b.ad)}">${esc(b.ad)}</b>
+  return `<div class="rd" id="rd" data-kagit="${kagit()}"><div class="rd-bar"><a class="btn quiet rd-back" href="#is-${esc(b.is||"")}" aria-label="${esc((isBy(b.is)||{ad:"Kitaplık"}).ad)} kitaplığına dön">‹ ${esc((isBy(b.is)||{ad:"Kitaplık"}).ad)}</a><b class="rd-t" title="${esc(b.ad)}">${esc(b.ad)}</b>
    <span class="rd-pg"><input id="rd-p" type="number" min="1" value="${b.kalinan||1}" aria-label="Sayfa"><span>/ <span id="rd-n">${b.sayfaSay||"…"}</span></span></span>
    <button type="button" class="btn sec rd-kg" data-act="kagit" aria-label="Kâğıt tonu: ${KAGIT[kagit()]}"><span class="kg-dot" aria-hidden="true"></span>${KAGIT[kagit()]}</button>
    <button type="button" class="btn sec rd-nt" data-act="rdpanel" aria-expanded="true">Notlar <span class="nt-c" id="rd-nc">${n}</span></button></div>
@@ -1671,7 +1690,7 @@ setTimeout(()=>{if(OD)odDongu()});
 // ===== Akıllı arama (Ctrl+K / Cmd+K) =====
 // Bütün veri yerelde (S) olduğu için arama istemcide, her tuşta yapılır.
 // Türkçe duyarlı: tr küçük harf + şapka/aksan katlama (â→a, î→i, û→u, ş→s, ç→c, ğ→g, ö→o, ü→u, ı→i).
-const trKat=s=>String(s||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
+const trKat=s=>String(s||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/['’‘`ʼ]/g,"");
 let araQ="",araSec=0,araL=[];
 const ARA_GRUP=[["gorev","Görevler"],["is","İşler"],["hedef","Hedefler"],["kitap","Kitaplar"],["belge","Belgeler"],["not","Okuma notları"],["gufte","Güfteler"]];
 const ARA_MAX=7;
@@ -1689,7 +1708,7 @@ function araIsle(q){const T=trKat(q).split(/\s+/).filter(Boolean);const R={};ARA
     {t:g.ad,alt:[w.ad,g.tarih?fmtS(g.tarih):""].filter(Boolean).join(" · "),roz:DUR_ROZ[g.done?"bitti":g.durum||"yapilacak"],renk:col(w),git:()=>{if(g.done){aq=g.ad;go("arsiv")}else go("gorev-"+g.id)}})});
   (S.isler||[]).forEach(w=>ekle("is",araPuan(T,[w.ad,w.not,(KALIP[w.kalip]||{}).ad]),{t:w.ad,alt:[(KALIP[w.kalip]||{}).ad,w.durum==="bitti"?"Arşivde":""].filter(Boolean).join(" · "),renk:col(w),git:()=>go("is-"+w.id)}));
   (S.hedefler||[]).forEach(h=>ekle("hedef",araPuan(T,[h.ad,h.not]),{t:h.ad,alt:[h.tarih?fmtS(h.tarih):"",araKes(h.not,T,60)].filter(Boolean).join(" · "),git:()=>go("plan")}));
-  (S.kitaplar||[]).forEach(k=>ekle("kitap",araPuan(T,[k.ad,k.yazar,k.not]),{t:k.ad,alt:[k.yazar,k.sayfa?`s. ${k.sayfa}`:""].filter(Boolean).join(" · "),roz:OK_ROZ[k.durum],git:()=>{okTab="kitap";okQ=k.ad;go("okuma")}}));
+  (S.kitaplar||[]).forEach(k=>ekle("kitap",araPuan(T,[k.ad,k.yazar,k.not]),{t:k.ad,alt:[k.yazar,k.sayfa?`s. ${k.sayfa}`:""].filter(Boolean).join(" · "),roz:OK_ROZ[k.durum],git:()=>{okTab="kitap";okQ=k.ad;go("is-"+(k.is||(okumaIsi()||{}).id||"plan"))}}));
   (S.belgeler||[]).forEach(b=>{ekle("belge",araPuan(T,[b.ad,b.yazar,b.tur]),{t:b.ad,alt:[b.tur,b.yazar].filter(Boolean).join(" · "),roz:OK_ROZ[b.durum],git:()=>go("oku-"+b.id)});
     (b.isaretler||[]).forEach(x=>ekle("not",araPuan(T,[x.metin,x.not]),{t:araKes(x.not||x.metin,T,90),alt:`${b.ad} · s. ${x.p||"?"}`+(x.not&&x.metin?` · “${araKes(x.metin,T,40)}”`:""),git:()=>go(`oku-${b.id}~${x.id}`)}))});
   const G=S.gufte||{};const eserL=[...new Set([...(typeof eserler==="function"?eserler():[]),...Object.keys(G)])];
@@ -1750,7 +1769,7 @@ function devamAdaylari(){const L=[];const bagli=new Set();
   (S.kitaplar||[]).filter(k=>k.durum==="okunuyor").forEach(k=>{if(k.belge)bagli.add(k.belge);const b=k.belge&&bBy(k.belge);
     const s=k.sayfa?`s. ${k.kalan||0}/${k.sayfa}`:b&&b.kalinan?`s. ${b.kalinan}${b.sayfaSay?"/"+b.sayfaSay:""}`:"Okunuyor";
     L.push({tip:"kitap",t:k.ad,m:[k.yazar,s].filter(Boolean).join(" · "),pct:k.sayfa?(k.kalan||0)/k.sayfa:null,ts:[k.son,b&&b.son,k.baslama].filter(Boolean).sort().pop()||"",
-      git:()=>{if(b)go("oku-"+b.id);else{okTab="kitap";okQ=k.ad;go("okuma")}}})});
+      git:()=>{if(b)go("oku-"+b.id);else{okTab="kitap";okQ=k.ad;go("is-"+(k.is||(okumaIsi()||{}).id||"plan"))}}})});
   (S.belgeler||[]).filter(b=>(b.kalinan||0)>0&&b.durum!=="bitti"&&!bagli.has(b.id)).forEach(b=>L.push({tip:"belge",t:b.ad,m:[b.tur,`s. ${b.kalinan}${b.sayfaSay?"/"+b.sayfaSay:""}`].filter(Boolean).join(" · "),pct:b.sayfaSay?b.kalinan/b.sayfaSay:null,ts:b.son||b.eklenme||"",git:()=>go("oku-"+b.id)}));
   (S.gorevler||[]).filter(g=>!g.done&&g.durum==="devam").forEach(g=>{const w=isBy(g.is)||{};const A=g.alt||[];const c=calisilan(g);
     L.push({tip:"gorev",t:g.ad,m:[w.ad,A.length?`${altDone(g)}/${A.length}`:"",c?`${c} dk çalışıldı`:""].filter(Boolean).join(" · "),pct:A.length?altDone(g)/A.length:null,renk:col(w),ts:g.son||g.tarih||"",git:()=>go("gorev-"+g.id)})});
@@ -1834,11 +1853,12 @@ function kzUygula(w,L,N){const hedef={},eski={};L.forEach(x=>{hedef[x.id]=addD(x
 function isSilKutu(w){if(w.id==="arapca")return `<div class="drw-sil"><p class="muted">Arapça işi Silsiletü'l-Lisan'a bağlı olduğu için silinemez. Durumunu “Bitti” yaparak arşive alabilirsin.</p></div>`;
   const n=S.gorevler.filter(g=>g.is===w.id).length;
   return `<div class="drw-sil"><button type="button" class="btn sil" data-act="issil">İşi sil</button>
-   <div class="sil-onay" id="sil-onay" hidden><p><b>“${esc(w.ad)}” işi${n?` ve ${n} görevi`:""} silinecek.</b>${w.kalip==="okuma"?" Kitapların ve PDF'lerin Okumalarım'da kalır.":""}${w.kalip==="program"&&w.id==="mesk"?" Güfteler silinmez.":""} Silindikten sonra kısa bir süre geri alabilirsin.</p>
+   <div class="sil-onay" id="sil-onay" hidden><p><b>“${esc(w.ad)}” işi${n?` ve ${n} görevi`:""} silinecek.</b>${w.kalip==="okuma"?" Kitaplar ve PDF'ler silinmez; başka bir okuma işine geçer (yoksa yeni bir “Okuma” işi açılır).":""}${w.kalip==="program"&&w.id==="mesk"?" Güfteler silinmez.":""} Silindikten sonra kısa bir süre geri alabilirsin.</p>
     <div class="row"><button type="button" class="btn sil dolu" data-act="issilevet" data-id="${esc(w.id)}">Evet, sil</button><button type="button" class="btn quiet" data-act="issilvaz">Vazgeç</button></div></div></div>`}
 function isSil(id){const w=isBy(id);if(!w||w.id==="arapca")return;const i=S.isler.indexOf(w);const G=S.gorevler.filter(g=>g.is===id);
-  S.isler.splice(i,1);S.gorevler=S.gorevler.filter(g=>g.is!==id);if(ls.get(LK)===id)ls.del(LK);save();closeDrw();go("plan");
-  toastIs(`“${w.ad}”${G.length?` ve ${G.length} görevi`:""} silindi`,null,()=>{if(!isBy(w.id))S.isler.splice(Math.min(i,S.isler.length),0,w);G.forEach(g=>{if(!gBy(g.id))S.gorevler.push(g)})})}
+  const KB=[...(S.kitaplar||[]),...(S.belgeler||[]),...(S.kategoriler||[])].filter(x=>x.is===id);
+  S.isler.splice(i,1);S.gorevler=S.gorevler.filter(g=>g.is!==id);if(KB.length)okAta();if(ls.get(LK)===id)ls.del(LK);save();closeDrw();go("plan");
+  toastIs(`“${w.ad}”${G.length?` ve ${G.length} görevi`:""} silindi`,null,()=>{if(!isBy(w.id))S.isler.splice(Math.min(i,S.isler.length),0,w);G.forEach(g=>{if(!gBy(g.id))S.gorevler.push(g)});KB.forEach(x=>x.is=w.id)})}
 
 
 // --- Başlat
