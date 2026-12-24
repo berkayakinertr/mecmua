@@ -1,5 +1,13 @@
 # Sürümler
 
+## Sürüm 15 · hazırlanıyor (Hafta | Ay | Yıl)
+- **Takvim**: tarih çubuğunun sağında Hafta · Ay · Yıl seçici. Hafta eskisi gibi. **Ay**: Pazartesi–Pazar ızgarası; her günde gün numarası, iş rengiyle en fazla 3 görev şeridi ve "+N". Bir güne dokununca o günün görevleri bir pencerede açılıyor (işaretleme, durum, alt çalışmalar orada; Arapça günleri de görünüyor) ve "+ Plan ekle" ile o güne görev eklenebiliyor. Telefonda şeritler ince renk çizgilerine dönüşüyor. **Yıl**: 12 küçük ay (masaüstünde 4, tablette 3, telefonda 2 sütun); günler planlanan görev sayısına göre kehribar tonlarıyla koyulaşıyor. Ayın adına dokununca o ayın görünümü açılıyor.
+- **Haftalık bakış → Bakış** (menüde ve alt çubukta). Eski #hafta adresi çalışıyor, #bakis de eklendi. Hafta eskisi gibi. **Ay**: toplam süre, tamamlanan/planlanan görev, en aktif iş; ayın günleri için yoğunluk şeridi; iş iş ilerleme çubukları (tamamlanan/planlanan ve süre). **Yıl**: aynı özet kartları, 365 günlük ısı haritası (telefonda kendi içinde kayar ve bugüne konumlanır), aylara göre çubuk grafik (bir aya dokununca Bakış · Ay açılır), işlerin yıllık dağılımı.
+- Takvim · Ay'da Arapça görev şeritleri sola, iş rengi çizgisinin yanına yaslanıyor.
+- Bakış · Yıl ısı haritasında bir günün üzerine gelince (telefonda dokununca) haritanın altında o günün özeti çıkıyor: "24 Aralık · 3 görev · 1 sa 20 dk".
+- Süre hesabı: odak modu oturumlarının dakikaları; oturumu olmayan tamamlanmış görevlerde planlanan süre.
+- Açık ve koyu temada, 1440 ve 390 px genişlikte denendi; sayfa yatay kaymıyor. Isı rengi açık temada #a0620f, koyuda #e5b76a; hücre üstündeki rakamlar AA kontrastında.
+
 ## Sürüm 14.3 · 24 Aralık 2026 (ürün cilası)
 - Alt bilgi: "Hazırlayan: Berkay Akıner, Medeniyet Üniversitesi, 2026" yerine "Berkay Akıner · 2026".
 - Örnek metinler (placeholder) herkese uygun hâle getirildi: ilk iş ve yeni iş "Ör. Kitap okuma, Araştırma, Proje"; hedef "Ör. Bu dönem 10 kitap bitirmek"; görev ekle "Ör. 3. bölüm notlarını özetle"; alt çalışmalar "Bölümü oku / Önemli yerleri not al"; Hızlı ekle "Ör. Haftalık okuma planını gözden geçir"; Kişiler "Ör. Deniz", "ad@ornek.com"; arama "Görev, iş, kitap ya da not ara" ve "hikaye → hikâye" ipucu; kategori örnekleri "Ör. Makale, ders notu, kitap" / "Ör. Roman, Tarih, Felsefe".

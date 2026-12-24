@@ -123,12 +123,13 @@ async function pull(u){
 let syncMsg="";function setSync(t){syncMsg=t;const e=$("acc-sync");if(e)e.textContent=t}
 
 // --- Yönlendirme
-const PAGES={bugun:["Bugün","اَلْيَوْمُ","Bütün işlerin bugünkü görevleri."],plan:["Plan","اَلْخُطَّةُ","Hedefler ve onlara bağlı işler. Yeni bir iş buradan açılır."],takvim:["Takvim","اَلتَّقْوِيمُ","Haftanın görevleri, işlerin renkleriyle."],hafta:["Haftalık bakış","نَظْرَةُ الْأُسْبُوعِ","Bu hafta hangi işte ne kadar ilerledin, ne aksadı."],okuma:["Okumalarım","","Okuma planındaki kitaplar ve yüklediğin PDF'ler."],kisiler:["Kişiler","","Mecmûa'yı kullanabilecek kişiler. Her kişinin kendi boş alanı olur; kimse başkasının alanını göremez."],arsiv:["Arşiv","اَلْخِزَانَةُ","Biten işler ve tamamlanan görevler; yıllara göre, aranabilir."]};
+const PAGES={bugun:["Bugün","اَلْيَوْمُ","Bütün işlerin bugünkü görevleri."],plan:["Plan","اَلْخُطَّةُ","Hedefler ve onlara bağlı işler. Yeni bir iş buradan açılır."],takvim:["Takvim","اَلتَّقْوِيمُ","Görevlerin hafta, ay ya da yıl görünümünde, işlerin renkleriyle."],hafta:["Bakış","نَظْرَةٌ","Hafta, ay ya da yıl ölçeğinde hangi işte ne kadar ilerledin, ne aksadı."],okuma:["Okumalarım","","Okuma planındaki kitaplar ve yüklediğin PDF'ler."],kisiler:["Kişiler","","Mecmûa'yı kullanabilecek kişiler. Her kişinin kendi boş alanı olur; kimse başkasının alanını göremez."],arsiv:["Arşiv","اَلْخِزَانَةُ","Biten işler ve tamamlanan görevler; yıllara göre, aranabilir."]};
 let route="bugun",arg=null,okFocus=null;
 function parse(){const h=location.hash.slice(1);let m;
   if((m=h.match(/^is-([\w-]+)$/))){route="is";arg=m[1];return}
   if((m=h.match(/^gorev-([\w-]+)$/))){route="bugun";arg=m[1];return}
   if((m=h.match(/^oku-([\w-]+)(?:~([\w-]+))?$/))){route="oku";arg=m[1];okFocus=m[2]||null;return}
+  if(h==="bakis"){route="hafta";arg=null;return}
   route=PAGES[h]||h==="giris"?h:"bugun";arg=null}
 function go(h){if(location.hash==="#"+h)render();else location.hash=h}
 addEventListener("hashchange",()=>{parse();render();scrollTo(0,0)});
@@ -147,13 +148,13 @@ function drawNav(){
   const ok=user&&member;
   const cur=route==="is"?"plan":route;
   $("tabs").innerHTML=ok?NAV.map(k=>`<a class="tab" href="#${k}" title="${esc(PAGES[k][0])}"${cur===k?' aria-current="page"':""}>${ICON[k]}<span class="tl">${esc(PAGES[k][0])}</span></a>`).join(""):"";
-  $("bar").innerHTML=ok?NAV.filter(k=>k!=="arsiv").map(k=>`<a href="#${k}"${cur===k?' aria-current="page"':""}>${ICON[k]}${esc(k==="hafta"?"Hafta":PAGES[k][0])}</a>`).join(""):"";
+  $("bar").innerHTML=ok?NAV.filter(k=>k!=="arsiv").map(k=>`<a href="#${k}"${cur===k?' aria-current="page"':""}>${ICON[k]}${esc(k==="hafta"?"Bakış":PAGES[k][0])}</a>`).join(""):"";
   $("bar").hidden=!ok;$("add-b").hidden=!ok;$("ara-b").hidden=!ok;
   const a=$("acc");
   if(!user){a.innerHTML="";return}
   const name=user.displayName||user.email||"";const ini=String(name).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toLocaleUpperCase("tr");
   a.innerHTML=`<button type="button" class="acc-me" id="acc-me" aria-haspopup="true" aria-expanded="false"><span class="acc-av">${esc(ini)}</span><span class="acc-nm">${esc(String(name).split(" ")[0])}</span></button>
-  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><nav class="acc-nav" aria-label="Diğer bölümler">${member?`<a href="#hafta">${ICON.hafta}Haftalık bakış</a><a href="#arsiv">${ICON.arsiv}Arşiv</a>`:""}</nav><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member?`<div class="acc-ek"><button type="button" class="btn" data-act="aktar">İçe aktar</button><div id="gs-durum">${gsDurum()}</div></div>`:""}${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button><div class="tema" role="group" aria-label="Tema"><span>Tema</span>${[["","Otomatik"],["light","Açık"],["dark","Koyu"]].map(([k,t])=>`<button type="button" data-tema="${k}" aria-pressed="${temaAl()===k}">${t}</button>`).join("")}</div><div class="acc-alt"><a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik</a>${member?`<button type="button" data-act="hsil">Hesabımı sil</button>`:""}</div></div>`}
+  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><nav class="acc-nav" aria-label="Diğer bölümler">${member?`<a href="#hafta">${ICON.hafta}Bakış</a><a href="#arsiv">${ICON.arsiv}Arşiv</a>`:""}</nav><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member?`<div class="acc-ek"><button type="button" class="btn" data-act="aktar">İçe aktar</button><div id="gs-durum">${gsDurum()}</div></div>`:""}${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button><div class="tema" role="group" aria-label="Tema"><span>Tema</span>${[["","Otomatik"],["light","Açık"],["dark","Koyu"]].map(([k,t])=>`<button type="button" data-tema="${k}" aria-pressed="${temaAl()===k}">${t}</button>`).join("")}</div><div class="acc-alt"><a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik</a>${member?`<button type="button" data-act="hsil">Hesabımı sil</button>`:""}</div></div>`}
 // Tema tercihi bu cihazda tutulur; boşsa cihazın ayarı izlenir
 function temaAl(){try{const t=localStorage.getItem("mecmua-tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}}
 function temaKur(t){try{if(t)localStorage.setItem("mecmua-tema",t);else localStorage.removeItem("mecmua-tema")}catch(e){}const r=document.documentElement;if(t)r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");
@@ -278,12 +279,12 @@ function isHafta(w){const t=today(),a=monday(t),z=addD(a,6);const L=S.gorevler.f
   return `<div class="card wk-s" style="--c:${col(w)}"><h2>Bu hafta</h2><div class="wk-n"><div><b>${d.length}/${L.length}</b><span>görev</span></div><div><b>${esc(fmtMin(m))}</b><span>çalışma</span></div></div><div class="prog" style="--c:${col(w)}"><i style="width:${L.length?d.length/L.length*100:0}%"></i></div>${nx?`<p class="muted" style="margin:8px 0 0;font-size:13px">Sıradaki: <b style="color:var(--ink)">${esc(nx.ad)}</b> · ${esc(rel(nx.tarih))}</p>`:""}</div>`}
 
 let wk=null;
-function vTakvim(){const t=today();if(!wk)wk=monday(t);const D=[...Array(7)].map((_,i)=>addD(wk,i));
+function vTakvim(){if(tkO==="ay")return vTakvimAy();if(tkO==="yil")return vTakvimYil();const t=today();if(!wk)wk=monday(t);const D=[...Array(7)].map((_,i)=>addD(wk,i));
   const days=D.map(d=>{const G=S.gorevler.filter(g=>g.tarih===d);const ar=arapcaGun(d);const arW=isBy("arapca");
     return `<div class="day${d===t?" today":""}${d<t?" past":""}"><div class="day-h"><div><b>${esc(WD[P(d).getDay()])}</b> <span>${P(d).getDate()}</span></div><button type="button" class="day-add" data-act="ekle" data-tarih="${d}" aria-label="${esc(fmt(d))} gününe plan ekle">+ Plan ekle</button></div>
      ${G.map(g=>{const w=isBy(g.is)||{};return `<div class="dt${g.done?" done":""}" style="--c:${col(w)}"><label class="ck sm" style="--c:${col(w)}"><input type="checkbox" data-done="${g.id}" ${g.done?"checked":""} aria-label="${esc(g.ad)} tamamlandı"><span></span></label><a href="#gorev-${g.id}">${esc(g.ad)}<small>${esc(w.ad||"")}${(g.alt||[]).length?` · ${altDone(g)}/${g.alt.length}`:""}</small></a>${mvBtn("g",g.id,d,g.ad)}</div>`}).join("")}
      ${arW&&arW.durum!=="bitti"?ar.map(x=>`<div class="dt${x.done?" done":""}" style="--c:${col(arW)}"><label class="ck sm" style="--c:${col(arW)}"><input type="checkbox" data-ardone="${esc(x.id)}" ${x.done?"checked":""} aria-label="${esc(x.t)} tamamlandı"><span></span></label><a href="${esc(x.h)}" target="_blank" rel="noopener">${esc(x.t)}<small>Arapça · Silsiletü'l-Lisan ↗</small></a>${mvBtn("a",x.id,d,x.t)}</div>`).join(""):""}</div>`}).join("");
-  return band("takvim")+`<div class="wrap wide"><div class="wk-nav"><button type="button" class="btn" data-act="wk" data-n="-7" aria-label="Önceki hafta">‹</button><b>${esc(fmtS(D[0]))} – ${esc(fmtS(D[6]))} ${P(D[6]).getFullYear()}</b><button type="button" class="btn" data-act="wk" data-n="7" aria-label="Sonraki hafta">›</button>${wk!==monday(t)?`<button type="button" class="btn quiet" data-act="wk" data-n="0">Bu hafta</button>`:""}</div><div class="week">${days}</div></div>`}
+  return band("takvim")+`<div class="wrap wide"><div class="wk-nav"><button type="button" class="btn" data-act="wk" data-n="-7" aria-label="Önceki hafta">‹</button><b>${esc(fmtS(D[0]))} – ${esc(fmtS(D[6]))} ${P(D[6]).getFullYear()}</b><button type="button" class="btn" data-act="wk" data-n="7" aria-label="Sonraki hafta">›</button>${wk!==monday(t)?`<button type="button" class="btn quiet" data-act="wk" data-n="0">Bu hafta</button>`:""}${olcekSec("tk",tkO)}</div><div class="week">${days}</div></div>`}
 
 // Takvim: görevin gününü değiştir (kendi görevleri ve Arapça)
 function mvBtn(k,id,d,ad){return `<span class="mv"><button type="button" data-act="mv" aria-label="Gününü değiştir: ${esc(ad)}" title="Gününü değiştir">⇄</button><input type="date" class="mv-in" data-mv="${k}|${esc(id)}" value="${d}" aria-label="Yeni gün: ${esc(ad)}" tabindex="-1"></span>`}
@@ -292,7 +293,7 @@ function hDots(w){const t=today();const GN=["Pzt","Sal","Çar","Per","Cum","Cmt"
   if(w.id==="arapca"){const A=arapcaGun(d);n+=A.length;dn+=A.filter(x=>x.done).length}
   const st=!n?"bos":dn===n?"tam":dn?"yarim":d<t?"kacti":"plan";const tt=`${GN[i]} ${fmtS(d)}: ${n?`${dn}/${n} görev`:"görev yok"}`;
   return `<i class="hd ${st}" style="--c:${col(w)}" title="${esc(tt)}"></i>`}).join("")}
-function vHafta(){const t=today();if(!hw)hw=monday(t);const end=addD(hw,6);
+function vHafta(){if(bkO==="ay")return vBakisAy();if(bkO==="yil")return vBakisYil();const t=today();if(!hw)hw=monday(t);const end=addD(hw,6);
   const G=S.gorevler.filter(g=>g.tarih>=hw&&g.tarih<=end);
   const rows=S.isler.filter(w=>w.durum!=="bitti"||G.some(g=>g.is===w.id)).map(w=>{const L=G.filter(g=>g.is===w.id);const d=L.filter(g=>g.done).length;const m=L.filter(g=>g.done).reduce((a,g)=>a+(+g.min||0),0);
     if(w.id==="arapca"){const A=[...Array(7)].flatMap((_,i)=>arapcaGun(addD(hw,i)));return{w,n:L.length+A.length,d:d+A.filter(x=>x.done).length,m}}
@@ -300,7 +301,7 @@ function vHafta(){const t=today();if(!hw)hw=monday(t);const end=addD(hw,6);
   const tot=rows.reduce((a,r)=>a+r.n,0),dn=rows.reduce((a,r)=>a+r.d,0);
   const miss=G.filter(g=>!g.done&&g.tarih<t);const totM=rows.reduce((a,r)=>a+r.m,0);const top=rows.filter(r=>r.d).sort((a,b)=>b.d-a.d||b.m-a.m)[0];
   return band("hafta",`${esc(fmtS(hw))} – ${esc(fmtS(end))} · ${tot?`${dn}/${tot} görev tamamlandı`:"Bu hafta görev planlanmamış"}`)+`<div class="wrap">
-  <div class="wk-nav"><button type="button" class="btn" data-act="hw" data-n="-7" aria-label="Önceki hafta">‹</button><b>${esc(fmtS(hw))} – ${esc(fmtS(end))}</b><button type="button" class="btn" data-act="hw" data-n="7" aria-label="Sonraki hafta">›</button>${hw!==monday(t)?`<button type="button" class="btn quiet" data-act="hw" data-n="0">Bu hafta</button>`:""}</div>
+  <div class="wk-nav"><button type="button" class="btn" data-act="hw" data-n="-7" aria-label="Önceki hafta">‹</button><b>${esc(fmtS(hw))} – ${esc(fmtS(end))}</b><button type="button" class="btn" data-act="hw" data-n="7" aria-label="Sonraki hafta">›</button>${hw!==monday(t)?`<button type="button" class="btn quiet" data-act="hw" data-n="0">Bu hafta</button>`:""}${olcekSec("bk",bkO)}</div>
   <div class="minis"><div class="mini"><span>Haftalık toplam süre</span><b>${esc(fmtMin(totM))}</b></div><div class="mini"><span>Tamamlanan görev</span><b>${dn}<small>/${tot}</small></b></div><div class="mini"><span>En aktif iş</span><b>${top?`<span class="dot" style="--c:${col(top.w)}"></span> ${esc(top.w.ad)}`:"–"}</b></div></div>
   <div class="card"><h2>İş iş ilerleme</h2><table class="wtab"><thead><tr><th>İş</th><th>İlerleme</th><th class="dh">Günler<span>Pzt–Paz</span></th><th>Görev</th><th>Süre</th></tr></thead><tbody>${rows.map(r=>`<tr><td><a href="#is-${esc(r.w.id)}" style="color:inherit;text-decoration:none;font-weight:700"><span class="dot" style="--c:${col(r.w)}"></span> ${esc(r.w.ad)}</a></td><td><div class="prog" style="--c:${col(r.w)}"><i style="width:${r.n?r.d/r.n*100:0}%"></i></div></td><td class="days" aria-label="Gün gün: ${esc(r.w.ad)}">${hDots(r.w)}</td><td class="n">${r.d}/${r.n}</td><td class="n">${esc(fmtMin(r.m))}</td></tr>`).join("")}</tbody></table></div>
   ${miss.length?`<details class="card late"><summary><span class="late-s">Bu hafta geride kalan <b>${miss.length} görev</b> var</span><span class="late-i" aria-hidden="true">İncele</span></summary><ul class="list">${miss.map(g=>gRow(g,{is:1,tarih:1,tasi:1})).join("")}</ul></details>`:`<div class="card"><h2>Aksayanlar</h2><div class="empty">Bu hafta geride kalan görev yok.</div></div>`}</div>`}
@@ -454,6 +455,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
 /*__AKTAR__*/
 /*__GOOGLE__*/
 /*__HESAP__*/
+/*__OLCEK__*/
 
 // --- Başlat
 load();parse();
