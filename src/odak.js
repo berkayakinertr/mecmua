@@ -26,11 +26,14 @@ function odBaslat(){if(!OD)return;if(OD.calis){OD.gecen+=Date.now()-OD.calis;OD.
   odSakla();odCiz();odDongu()}
 function odSifirla(){if(!OD)return;Object.assign(OD,{gecen:0,calis:0,bas:""});odUyardi=false;odBitir=false;odSakla();odCiz()}
 function odMod(m){if(!OD||odGecen()>0)return;OD.mod=m;ls.set(OK+"-mod",m);odSakla();odCiz()}
-function odKaydet(tamam){if(!OD)return;const g=gBy(OD.id);const dk=Math.round(odGecen()/60000);
-  if(g){if(dk>0){(g.oturumlar=g.oturumlar||[]).push({bas:OD.bas||nowISO(),bit:nowISO(),dk,mod:OD.mod});if(!g.done&&g.durum==="yapilacak")g.durum="devam"}
-    if(tamam&&!g.done)setDurum(g,"bitti");save()}
+function odKaydet(tamam){if(!OD)return;const g=gBy(OD.id);const dk=Math.round(odGecen()/60000);let geri=null;
+  if(g){const once={durum:g.durum||"yapilacak",done:!!g.done,bitis:g.bitis||"",alt:(g.alt||[]).map(a=>a.done),n:(g.oturumlar||[]).length};
+    if(dk>0){(g.oturumlar=g.oturumlar||[]).push({bas:OD.bas||nowISO(),bit:nowISO(),dk,mod:OD.mod});if(!g.done&&g.durum==="yapilacak")g.durum="devam"}
+    g.son=nowISO();if(tamam&&!g.done)setDurum(g,"bitti");save();
+    if(dk>0||tamam)geri=()=>{g.durum=once.durum;g.done=once.done;g.bitis=once.bitis;(g.alt||[]).forEach((a,i)=>a.done=once.alt[i]);if(g.oturumlar)g.oturumlar.length=once.n}}
   OD=null;odSakla();odBitir=false;odCiz();render();
-  toast((dk>0?`${dk} dk kaydedildi`:"1 dakikadan kısa çalışma kaydedilmedi")+(tamam?" · Tamamlandı, Arşiv'e geçti":""))}
+  const m=(dk>0?`${dk} dk kaydedildi`:"1 dakikadan kısa çalışma kaydedilmedi")+(tamam?" · Tamamlandı, Arşiv'e geçti":"");
+  if(g)toastIs(m,g,geri);else toast(m)}
 function odSes(){try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();[0,.35].forEach(t=>{const o=c.createOscillator(),v=c.createGain();o.frequency.value=660;v.gain.setValueAtTime(.0001,c.currentTime+t);v.gain.exponentialRampToValueAtTime(.2,c.currentTime+t+.02);v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.3);o.connect(v).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.32)})}catch(e){}
   try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 

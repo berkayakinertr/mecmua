@@ -15,7 +15,7 @@ function araKes(metin,T,n){const s=String(metin||"").replace(/\s+/g," ").trim();
   if(j<0||s.length<=n)return s.length>n?s.slice(0,n)+"…":s;const b=Math.max(0,j-Math.floor(n/3));return (b?"…":"")+s.slice(b,b+n)+(b+n<s.length?"…":"")}
 function araIsle(q){const T=trKat(q).split(/\s+/).filter(Boolean);const R={};ARA_GRUP.forEach(([k])=>R[k]=[]);if(!T.length)return R;
   const ekle=(k,p,o)=>{if(p)R[k].push(Object.assign(o,{p}))};
-  (S.gorevler||[]).forEach(g=>{const w=isBy(g.is)||{};ekle("gorev",araPuan(T,[g.ad,g.not,(g.alt||[]).map(a=>a.t).join(" "),w.ad]),
+  (S.gorevler||[]).forEach(g=>{const w=isBy(g.is)||{};ekle("gorev",araPuan(T,[g.ad,g.not,(g.alt||[]).map(a=>a.t).join(" "),w.ad,(g.gunluk||[]).map(n=>n.metin).join(" ")]),
     {t:g.ad,alt:[w.ad,g.tarih?fmtS(g.tarih):""].filter(Boolean).join(" · "),roz:DUR_ROZ[g.done?"bitti":g.durum||"yapilacak"],renk:col(w),git:()=>{if(g.done){aq=g.ad;go("arsiv")}else go("gorev-"+g.id)}})});
   (S.isler||[]).forEach(w=>ekle("is",araPuan(T,[w.ad,w.not,(KALIP[w.kalip]||{}).ad]),{t:w.ad,alt:[(KALIP[w.kalip]||{}).ad,w.durum==="bitti"?"Arşivde":""].filter(Boolean).join(" · "),renk:col(w),git:()=>go("is-"+w.id)}));
   (S.hedefler||[]).forEach(h=>ekle("hedef",araPuan(T,[h.ad,h.not]),{t:h.ad,alt:[h.tarih?fmtS(h.tarih):"",araKes(h.not,T,60)].filter(Boolean).join(" · "),git:()=>go("plan")}));
