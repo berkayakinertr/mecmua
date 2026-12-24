@@ -874,3 +874,86 @@ a.ext small{display:block;color:var(--muted)}
 .tema button{flex:1;height:32px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--muted);font:600 12.5px var(--ui);cursor:pointer}
 .tema button[aria-pressed="true"]{background:var(--surf);color:var(--acc);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 @media (max-width:768px){.tema button{height:38px}}
+
+/* ===== Sürüm 15: Hafta | Ay | Yıl ölçekleri ===== */
+:root{--isi:#a0620f;--isi3:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--isi:#e5b76a;--isi3:var(--surf)}}
+:root[data-theme="dark"]{--isi:#e5b76a;--isi3:var(--surf)}
+.lv0{background:var(--chip)}
+.lv1{background:color-mix(in srgb,var(--isi) 30%,var(--surf))}
+.lv2{background:color-mix(in srgb,var(--isi) 45%,var(--surf))}
+.lv3{background:color-mix(in srgb,var(--isi) 70%,var(--surf))}
+.lv4{background:var(--isi)}
+.wk-nav .olc{margin-inline-start:auto}
+/* Takvim · Ay */
+.ay{background:var(--surf);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ay-wd,.ay-g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.ay-wd span{font:700 12px var(--ui);color:var(--muted);padding:8px 8px 6px;border-bottom:1px solid var(--line)}
+.ay-h{all:unset;box-sizing:border-box;min-width:0;min-height:104px;padding:6px 6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:start}
+.ay-h:nth-child(7n){border-right:0}
+.ay-h:hover{background:var(--chip)}
+.ay-h:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.ay-h.dis{background:color-mix(in srgb,var(--chip) 55%,var(--surf))}
+.ay-h.dis .ay-n{color:var(--faint)}
+.ay-n{font:600 13px var(--ui);color:var(--ink);width:24px;height:24px;display:grid;place-items:center;border-radius:99px}
+.ay-h.today .ay-n{background:var(--acc);color:var(--surf)}
+.ay-g{display:block;font:600 11.5px/1.35 var(--ui);color:var(--ink);background:color-mix(in srgb,var(--c) 16%,var(--surf));border-inline-start:3px solid var(--c);border-radius:4px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+.ay-g.ok{color:var(--muted);text-decoration:line-through}
+.ay-p{font:700 11.5px var(--ui);color:var(--muted);padding-inline-start:4px}
+.gun-d .list{max-height:52vh;overflow:auto}
+@media (max-width:640px){.ay-h{min-height:64px;padding:4px 3px}.ay-g{font-size:0;height:5px;padding:0;border-inline-start:0;background:var(--c)}.ay-g.ok{opacity:.45}.ay-p{font-size:10.5px;padding:0}.ay-wd span{padding:6px 4px;font-size:11px;text-align:center}.ay-n{font-size:12px;width:22px;height:22px}}
+/* Takvim · Yıl */
+.yil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.yil{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.yil{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media (max-width:360px){.yil{grid-template-columns:1fr}}
+.ma{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}
+.ma-h{all:unset;cursor:pointer;display:block;font:700 15px var(--disp);color:var(--ink);margin-bottom:8px;border-radius:6px}
+button.ma-h:hover{color:var(--acc);text-decoration:underline}
+button.ma-h:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ma-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.ma-d{aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font:600 10px var(--ui);color:var(--ink);min-width:0}
+.ma-d.lv3{color:var(--isi3)}
+.ma-d.lv4{color:var(--surf)}
+.ma-d.bos{background:none}
+.ma-d.today{outline:2px solid var(--acc);outline-offset:1px}
+.hm-ip{font:500 12px var(--ui);color:var(--muted);margin:6px 0 0}
+.hm-lj{display:flex;align-items:center;gap:4px;font:600 12px var(--ui);color:var(--muted);margin:12px 0 0;flex-wrap:wrap}
+.hm-lj .ma-d,.hm-lj .hm-d{width:12px;height:12px;aspect-ratio:auto;display:inline-block}
+/* Bakış · Ay şeridi */
+.ys{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}
+.ys-d{height:34px;border-radius:5px;display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.ys-d i{font:600 9.5px var(--ui);font-style:normal;color:var(--muted);transform:translateY(16px)}
+.ys{padding-bottom:16px}
+.ys-d.today{outline:2px solid var(--acc);outline-offset:1px}
+@media (max-width:640px){.ys{grid-template-columns:repeat(11,minmax(0,1fr));row-gap:20px}}
+/* İş çubukları */
+.ib{display:flex;flex-direction:column;gap:12px}
+.ib-r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 64px 84px;gap:12px;align-items:center}
+.ib-r a{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:600 14px var(--ui);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.ib-r a:hover{text-decoration:underline}
+.ib-r .n{font:600 13px var(--ui);color:var(--muted);text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ib-r .prog{background:color-mix(in srgb,var(--c) 14%,var(--line))}
+@media (max-width:640px){.ib-r{grid-template-columns:minmax(0,1fr) 60px 80px}.ib-r .prog{grid-column:1/-1;grid-row:2}}
+/* Bakış · Yıl ısı haritası */
+.hm-k{overflow-x:auto;padding-bottom:4px}
+.hm{display:grid;grid-template-columns:28px repeat(var(--k),12px);grid-template-rows:auto repeat(7,12px);gap:3px;width:max-content}
+.hm-ay{grid-column:2/-1;grid-row:1;display:grid;grid-template-columns:repeat(var(--k),12px);gap:3px}
+.hm-ay span{font:600 11px var(--ui);color:var(--muted);white-space:nowrap}
+.hm-wd{grid-column:1;grid-row:2/-1;display:grid;grid-template-rows:repeat(7,12px);gap:3px}
+.hm-wd span{font:600 10px/12px var(--ui);color:var(--muted)}
+.hm-g{grid-column:2/-1;grid-row:2/-1;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px}
+.hm-d{width:12px;height:12px;border-radius:3px}
+.hm-d.bos{background:none}
+.hm-d.today{outline:2px solid var(--acc);outline-offset:1px}
+/* Aylara göre çubuk grafik */
+.ac{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end}
+.ac-c{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;border-radius:8px;padding:2px 0}
+.ac-c:hover .ac-l{color:var(--acc)}
+.ac-c:focus-visible{outline:2px solid var(--acc)}
+.ac-b{height:120px;width:100%;max-width:34px;display:flex;align-items:flex-end;background:var(--chip);border-radius:6px;overflow:hidden}
+.ac-b i{display:block;width:100%;background:var(--isi);border-radius:6px 6px 0 0;min-height:0}
+.ac-v{font:600 11px var(--ui);color:var(--ink);min-height:14px;font-variant-numeric:tabular-nums}
+.ac-l{font:600 11px var(--ui);color:var(--muted)}
+@media (max-width:640px){.ac{gap:3px}.ac-b{height:90px}.ac-l{font-size:10px}}
+@media (max-width:640px){.wk-nav .olc{margin-inline-start:0;width:100%}.wk-nav .olc button{flex:1}}
