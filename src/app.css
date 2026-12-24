@@ -724,3 +724,27 @@ body.ara-on{overflow:hidden}
 .ilk-k input:checked+span b{color:var(--acc)}
 .ilk-k input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
 .dlg-n{margin:0;padding:10px 12px;border-radius:10px;background:var(--chip);font:500 13px/1.5 var(--ui);color:var(--muted)}
+
+/* ===== Planı kaydır ===== */
+.kz-m{display:flex;gap:6px;flex-wrap:wrap;margin:0;padding:0;border:0}
+.kz-m label{position:relative;cursor:pointer}
+.kz-m input{position:absolute;opacity:0;pointer-events:none}
+.kz-m span{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9999px;background:var(--surf);font:600 13px var(--ui);color:var(--muted)}
+.kz-m input:checked+span{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.kz-m input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.kz-on{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:var(--chip);font:500 13.5px/1.5 var(--ui);color:var(--ink)}
+.kz-on p{margin:0}
+.kz-uy{color:var(--st-prog);font-weight:600}
+@media (max-width:768px){.kz-m span{height:40px}}
+
+/* ===== İşi sil ===== */
+.drw-sil{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.drw-sil .muted{margin:0;font-size:13px;line-height:1.5}
+.btn.sil{align-self:flex-start;color:#b42318;border-color:color-mix(in srgb,#b42318 35%,var(--line))}
+.btn.sil:hover{background:color-mix(in srgb,#b42318 8%,transparent)}
+.btn.sil.dolu{background:#b42318;border-color:#b42318;color:#fff}
+.btn.sil.dolu:hover{background:#9a1c12}
+.sil-onay{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid color-mix(in srgb,#b42318 30%,var(--line));border-radius:12px;background:color-mix(in srgb,#b42318 5%,var(--surf))}
+.sil-onay p{margin:0;font:500 13.5px/1.5 var(--ui);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.sil{color:#f97066}}
+:root[data-theme="dark"] .btn.sil{color:#f97066}
