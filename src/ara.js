@@ -1,7 +1,7 @@
 // ===== Akıllı arama (Ctrl+K / Cmd+K) =====
 // Bütün veri yerelde (S) olduğu için arama istemcide, her tuşta yapılır.
 // Türkçe duyarlı: tr küçük harf + şapka/aksan katlama (â→a, î→i, û→u, ş→s, ç→c, ğ→g, ö→o, ü→u, ı→i).
-const trKat=s=>String(s||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
+const trKat=s=>String(s||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/['’‘`ʼ]/g,"");
 let araQ="",araSec=0,araL=[];
 const ARA_GRUP=[["gorev","Görevler"],["is","İşler"],["hedef","Hedefler"],["kitap","Kitaplar"],["belge","Belgeler"],["not","Okuma notları"],["gufte","Güfteler"]];
 const ARA_MAX=7;
@@ -19,7 +19,7 @@ function araIsle(q){const T=trKat(q).split(/\s+/).filter(Boolean);const R={};ARA
     {t:g.ad,alt:[w.ad,g.tarih?fmtS(g.tarih):""].filter(Boolean).join(" · "),roz:DUR_ROZ[g.done?"bitti":g.durum||"yapilacak"],renk:col(w),git:()=>{if(g.done){aq=g.ad;go("arsiv")}else go("gorev-"+g.id)}})});
   (S.isler||[]).forEach(w=>ekle("is",araPuan(T,[w.ad,w.not,(KALIP[w.kalip]||{}).ad]),{t:w.ad,alt:[(KALIP[w.kalip]||{}).ad,w.durum==="bitti"?"Arşivde":""].filter(Boolean).join(" · "),renk:col(w),git:()=>go("is-"+w.id)}));
   (S.hedefler||[]).forEach(h=>ekle("hedef",araPuan(T,[h.ad,h.not]),{t:h.ad,alt:[h.tarih?fmtS(h.tarih):"",araKes(h.not,T,60)].filter(Boolean).join(" · "),git:()=>go("plan")}));
-  (S.kitaplar||[]).forEach(k=>ekle("kitap",araPuan(T,[k.ad,k.yazar,k.not]),{t:k.ad,alt:[k.yazar,k.sayfa?`s. ${k.sayfa}`:""].filter(Boolean).join(" · "),roz:OK_ROZ[k.durum],git:()=>{okTab="kitap";okQ=k.ad;go("okuma")}}));
+  (S.kitaplar||[]).forEach(k=>ekle("kitap",araPuan(T,[k.ad,k.yazar,k.not]),{t:k.ad,alt:[k.yazar,k.sayfa?`s. ${k.sayfa}`:""].filter(Boolean).join(" · "),roz:OK_ROZ[k.durum],git:()=>{okTab="kitap";okQ=k.ad;go("is-"+(k.is||(okumaIsi()||{}).id||"plan"))}}));
   (S.belgeler||[]).forEach(b=>{ekle("belge",araPuan(T,[b.ad,b.yazar,b.tur]),{t:b.ad,alt:[b.tur,b.yazar].filter(Boolean).join(" · "),roz:OK_ROZ[b.durum],git:()=>go("oku-"+b.id)});
     (b.isaretler||[]).forEach(x=>ekle("not",araPuan(T,[x.metin,x.not]),{t:araKes(x.not||x.metin,T,90),alt:`${b.ad} · s. ${x.p||"?"}`+(x.not&&x.metin?` · “${araKes(x.metin,T,40)}”`:""),git:()=>go(`oku-${b.id}~${x.id}`)}))});
   const G=S.gufte||{};const eserL=[...new Set([...(typeof eserler==="function"?eserler():[]),...Object.keys(G)])];

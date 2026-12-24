@@ -9,7 +9,7 @@ function devamAdaylari(){const L=[];const bagli=new Set();
   (S.kitaplar||[]).filter(k=>k.durum==="okunuyor").forEach(k=>{if(k.belge)bagli.add(k.belge);const b=k.belge&&bBy(k.belge);
     const s=k.sayfa?`s. ${k.kalan||0}/${k.sayfa}`:b&&b.kalinan?`s. ${b.kalinan}${b.sayfaSay?"/"+b.sayfaSay:""}`:"Okunuyor";
     L.push({tip:"kitap",t:k.ad,m:[k.yazar,s].filter(Boolean).join(" · "),pct:k.sayfa?(k.kalan||0)/k.sayfa:null,ts:[k.son,b&&b.son,k.baslama].filter(Boolean).sort().pop()||"",
-      git:()=>{if(b)go("oku-"+b.id);else{okTab="kitap";okQ=k.ad;go("okuma")}}})});
+      git:()=>{if(b)go("oku-"+b.id);else{okTab="kitap";okQ=k.ad;go("is-"+(k.is||(okumaIsi()||{}).id||"plan"))}}})});
   (S.belgeler||[]).filter(b=>(b.kalinan||0)>0&&b.durum!=="bitti"&&!bagli.has(b.id)).forEach(b=>L.push({tip:"belge",t:b.ad,m:[b.tur,`s. ${b.kalinan}${b.sayfaSay?"/"+b.sayfaSay:""}`].filter(Boolean).join(" · "),pct:b.sayfaSay?b.kalinan/b.sayfaSay:null,ts:b.son||b.eklenme||"",git:()=>go("oku-"+b.id)}));
   (S.gorevler||[]).filter(g=>!g.done&&g.durum==="devam").forEach(g=>{const w=isBy(g.is)||{};const A=g.alt||[];const c=calisilan(g);
     L.push({tip:"gorev",t:g.ad,m:[w.ad,A.length?`${altDone(g)}/${A.length}`:"",c?`${c} dk çalışıldı`:""].filter(Boolean).join(" · "),pct:A.length?altDone(g)/A.length:null,renk:col(w),ts:g.son||g.tarih||"",git:()=>go("gorev-"+g.id)})});
