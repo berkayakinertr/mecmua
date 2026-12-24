@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mecmûa</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+<script>/* Tema tercihi (bu cihaz): Otomatik, Açık, Koyu */(function(){try{var t=localStorage.getItem("mecmua-tema");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.addEventListener("DOMContentLoaded",function(){var c=t==="dark"?"#141210":"#f7f4ee";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c);m.removeAttribute("media")})})}}catch(e){}})();</script><meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/ikon/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mecmûa">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -889,6 +889,12 @@ a.ext small{display:block;color:var(--muted)}
 .it-bg{height:32px;padding:0 4px;background:none;color:var(--acc);font:600 12.5px var(--ui);border-radius:6px}
 .it-bg:hover{filter:none;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:768px){.it-bg{height:40px}}
+/* Tema seçici (hesap menüsü) */
+.tema{display:flex;align-items:center;gap:4px;margin-top:6px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--chip)}
+.tema span{padding:0 8px 0 6px;font:600 12.5px var(--ui);color:var(--muted)}
+.tema button{flex:1;height:32px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--muted);font:600 12.5px var(--ui);cursor:pointer}
+.tema button[aria-pressed="true"]{background:var(--surf);color:var(--acc);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+@media (max-width:768px){.tema button{height:38px}}
 
 </style>
 </head>
@@ -1076,7 +1082,13 @@ function drawNav(){
   if(!user){a.innerHTML="";return}
   const name=user.displayName||user.email||"";const ini=String(name).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toLocaleUpperCase("tr");
   a.innerHTML=`<button type="button" class="acc-me" id="acc-me" aria-haspopup="true" aria-expanded="false"><span class="acc-av">${esc(ini)}</span><span class="acc-nm">${esc(String(name).split(" ")[0])}</span></button>
-  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><nav class="acc-nav" aria-label="Diğer bölümler">${member?`<a href="#hafta">${ICON.hafta}Haftalık bakış</a><a href="#arsiv">${ICON.arsiv}Arşiv</a>`:""}</nav><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member?`<div class="acc-ek"><button type="button" class="btn" data-act="aktar">İçe aktar</button><div id="gs-durum">${gsDurum()}</div></div>`:""}${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button><div class="acc-alt"><a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik</a>${member?`<button type="button" data-act="hsil">Hesabımı sil</button>`:""}</div></div>`}
+  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><nav class="acc-nav" aria-label="Diğer bölümler">${member?`<a href="#hafta">${ICON.hafta}Haftalık bakış</a><a href="#arsiv">${ICON.arsiv}Arşiv</a>`:""}</nav><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member?`<div class="acc-ek"><button type="button" class="btn" data-act="aktar">İçe aktar</button><div id="gs-durum">${gsDurum()}</div></div>`:""}${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button><div class="tema" role="group" aria-label="Tema"><span>Tema</span>${[["","Otomatik"],["light","Açık"],["dark","Koyu"]].map(([k,t])=>`<button type="button" data-tema="${k}" aria-pressed="${temaAl()===k}">${t}</button>`).join("")}</div><div class="acc-alt"><a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik</a>${member?`<button type="button" data-act="hsil">Hesabımı sil</button>`:""}</div></div>`}
+// Tema tercihi bu cihazda tutulur; boşsa cihazın ayarı izlenir
+function temaAl(){try{const t=localStorage.getItem("mecmua-tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}}
+function temaKur(t){try{if(t)localStorage.setItem("mecmua-tema",t);else localStorage.removeItem("mecmua-tema")}catch(e){}const r=document.documentElement;if(t)r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");
+  const M=[...document.querySelectorAll('meta[name="theme-color"]')];if(M.length>=2){if(t){M.forEach(m=>{m.setAttribute("content",t==="dark"?"#141210":"#f7f4ee");m.removeAttribute("media")})}else{M[0].setAttribute("content","#f7f4ee");M[0].setAttribute("media","(prefers-color-scheme: light)");M[1].setAttribute("content","#141210");M[1].setAttribute("media","(prefers-color-scheme: dark)")}}
+  document.querySelectorAll("[data-tema]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tema===t))}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tema]");if(!b)return;temaKur(b.dataset.tema);if(route==="oku")render()});
 const hasPass=()=>!!(user&&(user.providerData||[]).some(p=>p&&p.providerId==="password"));
 function band(k,extra,wide){const p=PAGES[k];return `<section class="band"><div class="band-in${wide?" wide":""}"><div><h1>${esc(p[0])}</h1><p>${extra||esc(p[2])}</p></div></div></section>`}
 

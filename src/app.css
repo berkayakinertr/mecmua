@@ -868,3 +868,9 @@ a.ext small{display:block;color:var(--muted)}
 .it-bg{height:32px;padding:0 4px;background:none;color:var(--acc);font:600 12.5px var(--ui);border-radius:6px}
 .it-bg:hover{filter:none;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:768px){.it-bg{height:40px}}
+/* Tema seçici (hesap menüsü) */
+.tema{display:flex;align-items:center;gap:4px;margin-top:6px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--chip)}
+.tema span{padding:0 8px 0 6px;font:600 12.5px var(--ui);color:var(--muted)}
+.tema button{flex:1;height:32px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--muted);font:600 12.5px var(--ui);cursor:pointer}
+.tema button[aria-pressed="true"]{background:var(--surf);color:var(--acc);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+@media (max-width:768px){.tema button{height:38px}}

@@ -1,5 +1,8 @@
 # Sürümler
 
+## Sürüm 14.2 · 24 Aralık 2026 (tema tercihi)
+- Hesap menüsünde **Tema: Otomatik · Açık · Koyu**. Varsayılan Otomatik (cihazın ayarını izler). Seçim bu cihazda hatırlanır; telefon koyu modda olsa da Mecmûa'da "Açık" seçilebilir. Sayfa açılırken tercih en başta uygulanıyor (yanlış renkte kısa bir parlama olmuyor); tarayıcı çubuğu rengi de seçime uyuyor. Gizlilik, Hesap silme ve Bağlantı yok sayfaları da aynı tercihe uyuyor.
+
 ## Sürüm 14.1 · 24 Aralık 2026 (küçük düzeltmeler)
 - Odak düğmesi (▶) daha belirgin: masaüstünde 36 px, telefonda 40 px, ince çerçeve, ikon 18 px, renk --p-muted; üzerine gelince mürekkep lacivert.
 - Arapça ve karışık yönlü başlıklar doğru diziliyor: görev, iş, kitap, belge, arama ve "Devam et" başlıklarının yönü ilk harflerine göre belirleniyor (unicode-bidi: plaintext; dir="auto" ile aynı etki). Arşiv'deki "3 التدريبات العامة ۲" gibi satırlardaki kayma giderildi.
