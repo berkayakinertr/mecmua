@@ -856,3 +856,15 @@ a.ext small{display:block;color:var(--muted)}
 .hs-l{font:500 13.5px/1.55 var(--ui);color:var(--ink)}.hs-l p{margin:0 0 4px}.hs-l ul{margin:0 0 10px;padding-left:18px;color:var(--muted)}
 .hs-son{max-width:520px;margin:12vh auto;padding:28px max(20px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:12px;font:400 15px/1.6 var(--ui)}
 .hs-son h1{margin:0;font:500 30px/1.2 var(--disp)}.hs-son p{margin:0;color:var(--muted)}.hs-son .btn{align-self:flex-start}
+
+/* ===== Sürüm 14.1 ===== */
+/* Odak düğmesi: daha belirgin (muted), yine sakin */
+.it-play{min-width:36px;height:36px;color:var(--muted);opacity:1;border-color:var(--line);background:var(--surf)}
+.it-play:hover,.it-play:focus-visible{color:var(--acc);border-color:var(--acc);background:var(--accbg)}
+@media (max-width:768px){.it-play{min-width:40px;height:40px}}
+/* Arapça ve karışık yönlü başlıklar: yön her başlığın ilk harfine göre (dir="auto" gibi) */
+.it-h b,.arc-it a,.arc-it b,.arc-it>span:not(.dot),.dt a,.dt span,.ara-t b,.ara-t small,.dv-t b,.ext b,.grp-h a,.od-h,.band h1,.ak-on li span,.doc-t b,.ts-m,.arc-not p span{unicode-bidi:plaintext}
+/* "Bugüne al": hap yerine sade metin düğmesi */
+.it-bg{height:32px;padding:0 4px;background:none;color:var(--acc);font:600 12.5px var(--ui);border-radius:6px}
+.it-bg:hover{filter:none;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:768px){.it-bg{height:40px}}

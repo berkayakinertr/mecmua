@@ -1,5 +1,10 @@
 # Sürümler
 
+## Sürüm 14.1 · 24 Aralık 2026 (küçük düzeltmeler)
+- Odak düğmesi (▶) daha belirgin: masaüstünde 36 px, telefonda 40 px, ince çerçeve, ikon 18 px, renk --p-muted; üzerine gelince mürekkep lacivert.
+- Arapça ve karışık yönlü başlıklar doğru diziliyor: görev, iş, kitap, belge, arama ve "Devam et" başlıklarının yönü ilk harflerine göre belirleniyor (unicode-bidi: plaintext; dir="auto" ile aynı etki). Arşiv'deki "3 التدريبات العامة ۲" gibi satırlardaki kayma giderildi.
+- Haftalık bakış › Aksayanlar: Bugün sayfasındaki gibi kapalı gelen sakin şerit ("Bu hafta geride kalan N görev var · İncele"). "Bugüne al" hap yerine sade metin düğmesi (her yerde).
+
 ## Sürüm 14 · 24 Aralık 2026 (sıcak defter, kitaplık işlerde, içe aktarma, Google eşlemesi, Play hazırlığı)
 - **İlk giriş rehberi.** Hiç işi olmayan hesapta Bugün sayfasında iki adımlı kart: "1 İş aç · 2 Görev ekle". İlk adımda işin adı ve türü (Program, Okuma, Ödev ve teslim, Liste ve tekrar, Serbest) seçilip "İlk işimi aç" ile iş açılıyor, Hızlı ekle o iş seçili olarak kendiliğinden açılıyor. İkinci adımda "İlk görevimi ekle" ve "İşin sayfasını aç". İlk görev eklenince kart kayboluyor. Rehber açıkken boş "görev yok" kartı gösterilmiyor. Sahibin hesabında (işleri olduğu için) görünmüyor.
 - **"Genel" iş düzeltmesi.** Hiç iş yokken Ekle'ye basılırsa İş seçiminde "Genel (kendiliğinden açılır)" ve kısa bir açıklama çıkıyor; görev "Genel" işine (gri, Serbest kalıbı) ekleniyor. İşi bulunmayan eski görevler de açılışta bir kez "Genel"e bağlanıyor ve kaydediliyor; Bugün'deki "Diğer / Bu iş bulunamadı" sorunu kalktı. Arşivdeki "Genel" işi gerekirse yeniden etkinleşiyor.

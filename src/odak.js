@@ -10,7 +10,7 @@ const odSure=()=>OD&&OD.mod!=="kron"?(+OD.mod)*60000:0;
 function odSaat(ms){ms=Math.max(0,ms);const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+pad(m):pad(m))+":"+pad(x)}
 const odGoster=()=>OD.mod==="kron"?odGecen():odSure()-odGecen();
 function calisilan(g){return (g.oturumlar||[]).reduce((t,o)=>t+(o.dk||0),0)}
-const odIkon=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>`;
+const odIkon=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>`;
 // Görev satırındaki düğme (yalnız Bugün ve İş sayfalarında, bitmemiş görevlerde)
 function odDugme(g){if(g.done||!["bugun","is"].includes(route))return "";const on=OD&&OD.id===g.id;
   return `<button type="button" class="it-play${on?" on":""}" data-od="ac" data-id="${g.id}" aria-label="${on?"Çalışmaya dön":"Çalışmaya başla"}: ${esc(g.ad)}" title="${on?"Çalışmaya dön":"Çalışmaya başla"}">${on&&OD.calis?`<span class="it-play-t" data-odt>${odSaat(odGoster())}</span>`:odIkon}</button>`}

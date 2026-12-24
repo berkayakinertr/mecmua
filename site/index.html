@@ -878,6 +878,18 @@ a.ext small{display:block;color:var(--muted)}
 .hs-son{max-width:520px;margin:12vh auto;padding:28px max(20px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:12px;font:400 15px/1.6 var(--ui)}
 .hs-son h1{margin:0;font:500 30px/1.2 var(--disp)}.hs-son p{margin:0;color:var(--muted)}.hs-son .btn{align-self:flex-start}
 
+/* ===== Sürüm 14.1 ===== */
+/* Odak düğmesi: daha belirgin (muted), yine sakin */
+.it-play{min-width:36px;height:36px;color:var(--muted);opacity:1;border-color:var(--line);background:var(--surf)}
+.it-play:hover,.it-play:focus-visible{color:var(--acc);border-color:var(--acc);background:var(--accbg)}
+@media (max-width:768px){.it-play{min-width:40px;height:40px}}
+/* Arapça ve karışık yönlü başlıklar: yön her başlığın ilk harfine göre (dir="auto" gibi) */
+.it-h b,.arc-it a,.arc-it b,.arc-it>span:not(.dot),.dt a,.dt span,.ara-t b,.ara-t small,.dv-t b,.ext b,.grp-h a,.od-h,.band h1,.ak-on li span,.doc-t b,.ts-m,.arc-not p span{unicode-bidi:plaintext}
+/* "Bugüne al": hap yerine sade metin düğmesi */
+.it-bg{height:32px;padding:0 4px;background:none;color:var(--acc);font:600 12.5px var(--ui);border-radius:6px}
+.it-bg:hover{filter:none;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:768px){.it-bg{height:40px}}
+
 </style>
 </head>
 <body>
@@ -1208,7 +1220,7 @@ function vHafta(){const t=today();if(!hw)hw=monday(t);const end=addD(hw,6);
   <div class="wk-nav"><button type="button" class="btn" data-act="hw" data-n="-7" aria-label="Önceki hafta">‹</button><b>${esc(fmtS(hw))} – ${esc(fmtS(end))}</b><button type="button" class="btn" data-act="hw" data-n="7" aria-label="Sonraki hafta">›</button>${hw!==monday(t)?`<button type="button" class="btn quiet" data-act="hw" data-n="0">Bu hafta</button>`:""}</div>
   <div class="minis"><div class="mini"><span>Haftalık toplam süre</span><b>${esc(fmtMin(totM))}</b></div><div class="mini"><span>Tamamlanan görev</span><b>${dn}<small>/${tot}</small></b></div><div class="mini"><span>En aktif iş</span><b>${top?`<span class="dot" style="--c:${col(top.w)}"></span> ${esc(top.w.ad)}`:"–"}</b></div></div>
   <div class="card"><h2>İş iş ilerleme</h2><table class="wtab"><thead><tr><th>İş</th><th>İlerleme</th><th class="dh">Günler<span>Pzt–Paz</span></th><th>Görev</th><th>Süre</th></tr></thead><tbody>${rows.map(r=>`<tr><td><a href="#is-${esc(r.w.id)}" style="color:inherit;text-decoration:none;font-weight:700"><span class="dot" style="--c:${col(r.w)}"></span> ${esc(r.w.ad)}</a></td><td><div class="prog" style="--c:${col(r.w)}"><i style="width:${r.n?r.d/r.n*100:0}%"></i></div></td><td class="days" aria-label="Gün gün: ${esc(r.w.ad)}">${hDots(r.w)}</td><td class="n">${r.d}/${r.n}</td><td class="n">${esc(fmtMin(r.m))}</td></tr>`).join("")}</tbody></table></div>
-  <div class="card"><h2>Aksayanlar <small>${miss.length}</small></h2>${miss.length?`<ul class="list">${miss.map(g=>gRow(g,{is:1,tarih:1,tasi:1})).join("")}</ul>`:`<div class="empty">Bu hafta geride kalan görev yok.</div>`}</div></div>`}
+  ${miss.length?`<details class="card late"><summary><span class="late-s">Bu hafta geride kalan <b>${miss.length} görev</b> var</span><span class="late-i" aria-hidden="true">İncele</span></summary><ul class="list">${miss.map(g=>gRow(g,{is:1,tarih:1,tasi:1})).join("")}</ul></details>`:`<div class="card"><h2>Aksayanlar</h2><div class="empty">Bu hafta geride kalan görev yok.</div></div>`}</div>`}
 
 let aq="",ay="";
 function vArsiv(){const q=aq.trim().toLocaleLowerCase("tr");const m=s=>!q||String(s||"").toLocaleLowerCase("tr").includes(q);
@@ -1655,7 +1667,7 @@ const odSure=()=>OD&&OD.mod!=="kron"?(+OD.mod)*60000:0;
 function odSaat(ms){ms=Math.max(0,ms);const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+pad(m):pad(m))+":"+pad(x)}
 const odGoster=()=>OD.mod==="kron"?odGecen():odSure()-odGecen();
 function calisilan(g){return (g.oturumlar||[]).reduce((t,o)=>t+(o.dk||0),0)}
-const odIkon=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>`;
+const odIkon=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>`;
 // Görev satırındaki düğme (yalnız Bugün ve İş sayfalarında, bitmemiş görevlerde)
 function odDugme(g){if(g.done||!["bugun","is"].includes(route))return "";const on=OD&&OD.id===g.id;
   return `<button type="button" class="it-play${on?" on":""}" data-od="ac" data-id="${g.id}" aria-label="${on?"Çalışmaya dön":"Çalışmaya başla"}: ${esc(g.ad)}" title="${on?"Çalışmaya dön":"Çalışmaya başla"}">${on&&OD.calis?`<span class="it-play-t" data-odt>${odSaat(odGoster())}</span>`:odIkon}</button>`}
