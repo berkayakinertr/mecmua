@@ -1,6 +1,6 @@
 # Sürümler
 
-## Sürüm 15 · hazırlanıyor (Hafta | Ay | Yıl)
+## Sürüm 15 · 24 Aralık 2026 (Hafta | Ay | Yıl)
 - **Takvim**: tarih çubuğunun sağında Hafta · Ay · Yıl seçici. Hafta eskisi gibi. **Ay**: Pazartesi–Pazar ızgarası; her günde gün numarası, iş rengiyle en fazla 3 görev şeridi ve "+N". Bir güne dokununca o günün görevleri bir pencerede açılıyor (işaretleme, durum, alt çalışmalar orada; Arapça günleri de görünüyor) ve "+ Plan ekle" ile o güne görev eklenebiliyor. Telefonda şeritler ince renk çizgilerine dönüşüyor. **Yıl**: 12 küçük ay (masaüstünde 4, tablette 3, telefonda 2 sütun); günler planlanan görev sayısına göre kehribar tonlarıyla koyulaşıyor. Ayın adına dokununca o ayın görünümü açılıyor.
 - **Haftalık bakış → Bakış** (menüde ve alt çubukta). Eski #hafta adresi çalışıyor, #bakis de eklendi. Hafta eskisi gibi. **Ay**: toplam süre, tamamlanan/planlanan görev, en aktif iş; ayın günleri için yoğunluk şeridi; iş iş ilerleme çubukları (tamamlanan/planlanan ve süre). **Yıl**: aynı özet kartları, 365 günlük ısı haritası (telefonda kendi içinde kayar ve bugüne konumlanır), aylara göre çubuk grafik (bir aya dokununca Bakış · Ay açılır), işlerin yıllık dağılımı.
 - Takvim · Ay'da Arapça görev şeritleri sola, iş rengi çizgisinin yanına yaslanıyor.
