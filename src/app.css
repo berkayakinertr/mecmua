@@ -700,3 +700,27 @@ body.ara-on{overflow:hidden}
 .arc-not p{margin:0;display:flex;gap:10px;align-items:baseline;font:italic 400 14px/1.45 var(--disp);color:var(--muted)}
 .arc-not p span{min-width:0}
 .arc-not small{margin-left:auto;flex:none;font:500 12px var(--ui);font-style:normal;color:var(--faint)}
+
+/* ===== İlk giriş rehberi ===== */
+.ilk{display:flex;flex-direction:column;gap:14px;border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.ilk h2{margin:0;font:500 24px/1.25 var(--disp);color:var(--ink)}
+.ilk-p{margin:0;max-width:62ch;font:500 14px/1.6 var(--ui);color:var(--muted)}
+.ilk-ad{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+.ilk-ad li{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 4px;border:1px solid var(--line);border-radius:9999px;font:600 12.5px var(--ui);color:var(--faint)}
+.ilk-ad li span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--chip);font:700 12px var(--ui)}
+.ilk-ad li.on{border-color:var(--acc);color:var(--acc)}
+.ilk-ad li.on span{background:var(--acc);color:#fff}
+.ilk-ad li.ok{color:var(--st-done)}
+.ilk-ad li.ok span{background:var(--st-done-bg);color:var(--st-done)}
+.ilk-f{display:flex;flex-direction:column;gap:14px}
+.ilk-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:0;padding:0;border:0;min-width:0}
+.ilk-k legend{padding:0;margin-bottom:8px;font:600 13px var(--ui);color:var(--ink)}
+.ilk-k label{position:relative;display:block;cursor:pointer}
+.ilk-k input{position:absolute;opacity:0;pointer-events:none}
+.ilk-k label>span{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}
+.ilk-k b{font:600 14px var(--ui);color:var(--ink)}
+.ilk-k small{font:500 12px/1.4 var(--ui);color:var(--muted)}
+.ilk-k input:checked+span{border-color:var(--acc);background:var(--accbg)}
+.ilk-k input:checked+span b{color:var(--acc)}
+.ilk-k input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.dlg-n{margin:0;padding:10px 12px;border-radius:10px;background:var(--chip);font:500 13px/1.5 var(--ui);color:var(--muted)}

@@ -1,5 +1,9 @@
 # Sürümler
 
+## Sürüm 14 · hazırlanıyor (henüz yayında değil)
+- **İlk giriş rehberi.** Hiç işi olmayan hesapta Bugün sayfasında iki adımlı kart: "1 İş aç · 2 Görev ekle". İlk adımda işin adı ve türü (Program, Okuma, Ödev ve teslim, Liste ve tekrar, Serbest) seçilip "İlk işimi aç" ile iş açılıyor, Hızlı ekle o iş seçili olarak kendiliğinden açılıyor. İkinci adımda "İlk görevimi ekle" ve "İşin sayfasını aç". İlk görev eklenince kart kayboluyor. Rehber açıkken boş "görev yok" kartı gösterilmiyor. Sahibin hesabında (işleri olduğu için) görünmüyor.
+- **"Genel" iş düzeltmesi.** Hiç iş yokken Ekle'ye basılırsa İş seçiminde "Genel (kendiliğinden açılır)" ve kısa bir açıklama çıkıyor; görev "Genel" işine (gri, Serbest kalıbı) ekleniyor. İşi bulunmayan eski görevler de açılışta bir kez "Genel"e bağlanıyor ve kaydediliyor; Bugün'deki "Diğer / Bu iş bulunamadı" sorunu kalktı. Arşivdeki "Genel" işi gerekirse yeniden etkinleşiyor.
+
 ## Sürüm 13 · 24 Aralık 2026 (odak modu, akıllı arama, devam et)
 - **Çalışma zamanlayıcısı ve odak modu.** Bugün ve İş sayfalarında bitmemiş her görevin satırında "Çalışmaya başla" (▶) düğmesi var; masaüstünde satırın üzerine gelince, telefonda her zaman görünür (40 px).
 - Odak katmanı tam ekran açılıyor: iş rengi ve adı, görev başlığı (Newsreader), plan ve bugüne kadar çalışılan süre; 25 / 45 / 60 dk ya da kronometre; dairesel sayaç; Başlat/Duraklat, Sıfırla, Bitir ve kaydet; görevin alt çalışmaları işaretlenebilir. Esc ya da "Küçült" ile kapanınca sayaç sürüyor, üst menüde ⏱ hapı çıkıyor; hapa basınca odak moduna dönülüyor. Satırdaki düğme de canlı süreyi gösteriyor.
