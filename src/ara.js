@@ -30,7 +30,7 @@ function araAc(){if(!(user&&member))return;let D=$("ara");
   if(!D){D=document.createElement("div");D.id="ara";D.className="ara";D.innerHTML=`<div class="ara-bg" data-ara="kapat"></div>
    <div class="ara-p" role="dialog" aria-modal="true" aria-label="Ara">
     <div class="ara-q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-     <input id="ara-i" type="search" autocomplete="off" spellcheck="false" placeholder="Görev, iş, kitap, not ya da güfte ara" aria-label="Ara" role="combobox" aria-expanded="true" aria-controls="ara-l" aria-autocomplete="list">
+     <input id="ara-i" type="search" autocomplete="off" spellcheck="false" placeholder="Görev, iş, kitap ya da not ara" aria-label="Ara" role="combobox" aria-expanded="true" aria-controls="ara-l" aria-autocomplete="list">
      <button type="button" class="ara-x" data-ara="kapat" aria-label="Kapat">Esc</button></div>
     <div class="ara-l" id="ara-l" role="listbox" aria-label="Sonuçlar"></div>
     <div class="ara-f" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> gez</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></div>
@@ -39,7 +39,7 @@ function araAc(){if(!(user&&member))return;let D=$("ara");
   D.hidden=false;document.body.classList.add("ara-on");const i=$("ara-i");i.value=araQ;araCiz();i.focus();i.select()}
 function araKapat(){const D=$("ara");if(!D||D.hidden)return;D.hidden=true;document.body.classList.remove("ara-on");const b=$("ara-b");if(b&&b.offsetParent)b.focus()}
 function araCiz(){const L=$("ara-l");if(!L)return;const q=araQ.trim();araL=[];
-  if(!q){L.innerHTML=`<p class="ara-bos">Görevlerin, işlerin, hedeflerin, kitapların, PDF'lerin, okuma notların ve güftelerin içinde arar. Şapkalı harfleri yazman gerekmez: “kamus”, “Kâmus”u da bulur.</p>`;$("ara-i").removeAttribute("aria-activedescendant");return}
+  if(!q){L.innerHTML=`<p class="ara-bos">Görevlerin, işlerin, hedeflerin, kitapların, PDF'lerin, okuma notların ve güftelerin içinde arar. Şapkalı harfleri yazman gerekmez: “hikaye” yazınca “hikâye”yi de bulur.</p>`;$("ara-i").removeAttribute("aria-activedescendant");return}
   const R=araIsle(q);let h="";
   ARA_GRUP.forEach(([k,ad])=>{const G=R[k];if(!G.length)return;
     h+=`<div class="ara-g" role="presentation"><div class="ara-gh">${ad}<small>${G.length}</small></div>`;

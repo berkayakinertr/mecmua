@@ -1,5 +1,9 @@
 # Sürümler
 
+## Sürüm 14.3 · 24 Aralık 2026 (ürün cilası)
+- Alt bilgi: "Hazırlayan: Berkay Akıner, Medeniyet Üniversitesi, 2026" yerine "Berkay Akıner · 2026".
+- Örnek metinler (placeholder) herkese uygun hâle getirildi: ilk iş ve yeni iş "Ör. Kitap okuma, Araştırma, Proje"; hedef "Ör. Bu dönem 10 kitap bitirmek"; görev ekle "Ör. 3. bölüm notlarını özetle"; alt çalışmalar "Bölümü oku / Önemli yerleri not al"; Hızlı ekle "Ör. Haftalık okuma planını gözden geçir"; Kişiler "Ör. Deniz", "ad@ornek.com"; arama "Görev, iş, kitap ya da not ara" ve "hikaye → hikâye" ipucu; kategori örnekleri "Ör. Makale, ders notu, kitap" / "Ör. Roman, Tarih, Felsefe".
+
 ## Sürüm 14.2 · 24 Aralık 2026 (tema tercihi)
 - Hesap menüsünde **Tema: Otomatik · Açık · Koyu**. Varsayılan Otomatik (cihazın ayarını izler). Seçim bu cihazda hatırlanır; telefon koyu modda olsa da Mecmûa'da "Açık" seçilebilir. Sayfa açılırken tercih en başta uygulanıyor (yanlış renkte kısa bir parlama olmuyor); tarayıcı çubuğu rengi de seçime uyuyor. Gizlilik, Hesap silme ve Bağlantı yok sayfaları da aynı tercihe uyuyor.
 

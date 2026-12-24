@@ -2,7 +2,7 @@
 // Sayfalar her zaman ağdan alınır (yeni sürüm hemen gelir). Ağ yoksa "Bağlantı yok" sayfası gösterilir;
 // site giriş ve eşitleme için Firebase'e bağlı olduğundan ana sayfa çevrimdışı açılmaz.
 // Firebase, Google ve diğer sitelere giden istekler önbelleğe alınmaz.
-const SURUM="20261224200707";const K="mecmua-"+SURUM;
+const SURUM="20261224202108";const K="mecmua-"+SURUM;
 const KABUK=["/offline.html","/manifest.webmanifest","/icon.svg","/ikon/icon-192.png","/ikon/icon-512.png","/ikon/icon-maskable-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(K).then(c=>c.addAll(KABUK)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(L=>Promise.all(L.filter(k=>k.startsWith("mecmua-")&&k!==K).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
