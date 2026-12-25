@@ -1,5 +1,12 @@
 # Sürümler
 
+## Sürüm 16 · 26 Aralık 2026 (Bugün: sıradaki iş önde)
+- **Bugün** yeniden düzenlendi: günün sıradaki işi büyük başlıkla, adımları ve Başla / Bitti düğmeleriyle önde; kalan görevler, Arapça ve okuma tek sade listede. İlerleme ve günün sözü kenarda. Önceki günlerden bekleyenler, yarım kalanlar ve bugün bitenler kapalı satırlar hâlinde altta.
+- Sıra: çalışılan görev, "Sıraya en öne al" denilen, devam eden, sonra işlerin sırası. Öne alma isteğe bağlı `one` alanında (o gün için) tutulur.
+- **Görev ayrıntısı paneli**: göreve dokununca bilgisayarda sağdan, telefonda alttan açılır. Ad, gün, süre, iş, durum, not ve adımlar düzenlenir; değişiklik alandan çıkınca kaydedilir. Taşıma, silme ve tamamlama "Geri al" ile döner. İş sayfası, Bakış ve Takvim'in gün penceresinde de çalışır.
+- 1200 px ve üstünde menü solda; Takvim ve okuyucuda dar. Telefonda alt menü aynı.
+- Sayfa başlıklarındaki şerit kalktı, zemin tek parça.
+
 ## Sürüm 15.1 · 26 Aralık 2026 (gizlilik ve kayıt güvenliği)
 - Sahibin planı, ödev listesi ve e-postası sayfanın kodundan çıkarıldı; eski aktarım işlevleri ve /inceleme sayfası kaldırıldı. Hesaptaki kayıtlar değişmez.
 - İki cihaz ya da iki sekme açıkken kayıtlar birbirinin üzerine yazılmıyor, birleştiriliyor. Aynı not iki yerde değiştiyse iki metin de saklanıyor.

@@ -125,10 +125,6 @@ function okIcerik(){if(okAta())setTimeout(save);const K=okK(),B=okB();const q=ok
 function vOkuma(){const w=okumaIsi();if(w){location.replace("#is-"+w.id);return ""}
   return band("okuma")+`<div class="wrap"><div class="empty">Kitaplık artık <b>Okuma</b> türündeki işlerin sayfasında. Kitaplarını ve PDF'lerini toplamak için Plan'dan <b>Okuma</b> türünde bir iş aç. <a href="#plan">Plan'a git</a></div></div>`}
 function okIsBolum(w){okIs=w.id;return `<section class="okis" aria-label="${esc(w.ad)} kitaplığı">${okIcerik()}</section>`}
-function okBugun(){const now=simdi(),B=(S.belgeler||[]).filter(b=>b.durum==="okunuyor").slice(0,3);if(!now.length&&!B.length)return "";
-  return `<div class="card"><div class="grp-h" style="padding-top:0"><span class="dot" style="--c:${RENK.lacivert}"></span><a href="#is-${esc((okumaIsi()||{}).id||"plan")}">Okuma</a><small>günde 25 dk</small></div>
-   ${now.map(k=>`<a class="ext" href="${k.belge?"#oku-"+esc(k.belge):"#is-"+esc(k.is||"")}"><span class="dot" style="--c:${RENK.lacivert}"></span><span><b>${esc(k.ad)}</b><small>${esc(k.yazar||"")}${k.sayfa?` · s. ${k.kalan||0}/${k.sayfa}`:""}${k.durum==="sirada"?" · bugün başlıyor":""}</small></span><span aria-hidden="true">›</span></a>`).join("")}
-   ${B.map(b=>`<a class="ext" href="#oku-${esc(b.id)}"><span class="dot" style="--c:${RENK.mor}"></span><span><b>${esc(b.ad)}</b><small>${esc(b.tur||"")}${b.sayfaSay?` · s. ${b.kalinan||1}/${b.sayfaSay}`:""}</small></span><span aria-hidden="true">›</span></a>`).join("")}</div>`}
 function setK(k,v){const was=k.durum;k.durum=v;k.son=nowISO();if(v==="okunuyor"&&!k.baslama)k.baslama=today();if(v==="bitti"){k.bitis=nowISO();if(k.sayfa)k.kalan=k.sayfa}else k.bitis="";save();render();if(v==="bitti"&&was!=="bitti")toast(`${k.ad} bitti · Arşiv'e geçti`)}
 function setB(b,v){b.durum=v;b.bitis=v==="bitti"?nowISO():"";save();if(route==="okuma"||route==="is")render();if(v==="bitti")toast("Belge okundu · Arşiv'e geçti")}
 document.addEventListener("change",e=>{const t=e.target;

@@ -83,7 +83,7 @@ async function cek(u){if(hsSiliniyor)return;
   tabanYaz(r.veri,z);yaz(kirli()?yt:z)}
 // Başka cihazdan gelen değişiklikleri göster; yazmakta olduğun bir şey varsa ekrana dokunma
 function tazeCiz(){if(!known||!member||route==="oku"||route==="kisiler")return;const a=document.activeElement;
-  if($("dlg")||(OD&&OD.acik)||["drw","gdrw"].some(k=>$(k)&&!$(k).hidden)||(a&&a.matches("textarea,select,input:not([type=checkbox])")))return;
+  if($("dlg")||(OD&&OD.acik)||["drw","gdrw","gpan"].some(k=>$(k)&&!$(k).hidden)||(a&&a.matches("textarea,select,input:not([type=checkbox])")))return;
   if([...document.querySelectorAll("#main input,#main textarea")].some(e=>!/^(checkbox|radio)$/.test(e.type)&&e.value!==e.defaultValue))return;
   render()}
 let sonCek=Date.now();
