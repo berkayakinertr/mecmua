@@ -3,8 +3,9 @@
 // ===== Mecmûa · Berkay Akıner'in kişisel planlama ve arşiv sitesi =====
 // Hesap: Silsiletü'l-Lisan ile aynı Firebase projesi (aynı kullanıcı adı ve şifre).
 // Veri: Firestore mecmua/{uid} belgesi (yalnız sahibin hesabı okuyup yazabilir).
-const OWNERS=["berkayakiner.tr@gmail.com"];
-const ALIAS={"berkay":"berkayakiner.tr@gmail.com"};
+// Site sahibinin e-postası kodda açık yazılmaz; yalnız SHA-256 özeti tutulur. Asıl güvenlik Firestore kurallarındadır.
+const SAHIP="984e8f0f08f0678ddf337154e700273715094d4c282ea621209131f681adc905";
+const SK="mecmua-sahip"; // sahibin bu cihazdaki kısa kullanıcı adı: {ad, eposta}
 const SILSILE="https://silsiletullisan.netlify.app/";
 const CFG=window.FIREBASE_CONFIG||null;
 const VK="mecmua-veri",TK="mecmua-zaman",UK="mecmua-uid",AK="mecmua-arapca",LK="mecmua-son-is";
@@ -47,17 +48,9 @@ function seedBos(){return{v:1,hedefler:[],isler:[],gorevler:[]}}
 // İşi olmayan görevler için "Genel" işi: gerekirse açılır, arşivdeyse yeniden etkinleşir
 function genelIs(){let w=S.isler.find(x=>x.id==="genel");if(!w){w={id:"genel",ad:"Genel",kalip:"serbest",durum:"aktif",renk:"gri",hedef:"",url:"",not:"İşi belirtilmeden eklenen görevler burada toplanır.",acik:false,olusma:today()};S.isler.push(w)}else if(w.durum==="bitti")w.durum="aktif";return w}
 const ILK_RENK=["lacivert","zumrut","bordo","mor","kehribar","turkuaz","gul"];
-function seed(){if(user&&!isOwner(user))return seedBos();const t=today();return{v:1,
-  hedefler:[],
-  isler:[
-    {id:"arapca",ad:"Arapça",kalip:"dis",durum:"aktif",renk:"zumrut",hedef:"",url:SILSILE,acik:false,olusma:t,not:"Silsiletü'l-Lisan: Temhîdî ve Mübtedi kitapları; kelime, metin, dil bilgisi, ödev programı.",tasinacak:""},
-    {id:"mesk",ad:"Meşk",kalip:"program",durum:"aktif",renk:"bordo",hedef:"",url:"",acik:false,olusma:t,not:"Bekir Sıtkı Sezgin eserleri ve tevşihlerin ezberi. A günü tevşih, B günü B. Sıtkı Sezgin üslûbu, Pazar tekrar.",tasinacak:""},
-    {id:"okuma",ad:"Okuma",kalip:"okuma",durum:"aktif",renk:"lacivert",hedef:"",url:"",acik:false,olusma:t,not:"Yusuf Kaplan'ın 100 kitap listesi. Günde 25 dakika, Pazar telafi, tek seferde tek kitap.",tasinacak:""},
-    {id:"classroom",ad:"Classroom",kalip:"odev",durum:"aktif",renk:"kehribar",hedef:"",url:"https://classroom.google.com/",acik:false,olusma:t,not:"Google Classroom'daki ödevlerin takibi: ders, son tarih, durum.",tasinacak:""}
-  ],
-  gorevler:[]}}
 let S=null;
-function load(){try{S=JSON.parse(ls.get(VK)||"null")}catch(e){S=null}if(!S||!Array.isArray(S.isler))S=seed();S.hedefler=S.hedefler||[];S.gorevler=S.gorevler||[];S.kitaplar=S.kitaplar||[];S.kategoriler=S.kategoriler||[];S.gufte=S.gufte||{};S.belgeler=S.belgeler||[];S.mig=S.mig||{};S.gorevler.forEach(g=>{if(!g.durum)g.durum=g.done?"bitti":"yapilacak"});const yetim=S.gorevler.filter(g=>!isBy(g.is));if(yetim.length){const w=genelIs();yetim.forEach(g=>g.is=w.id);yetimKaydet=true}if(okAta())yetimKaydet=true}
+function load(){const v=ls.get(VK);try{S=JSON.parse(v||"null")}catch(e){S=null}if(!S||!Array.isArray(S.isler))S=seedBos();else sonVK=v;duzelt()}
+function duzelt(){S.hedefler=S.hedefler||[];S.isler=S.isler||[];S.gorevler=S.gorevler||[];S.kitaplar=S.kitaplar||[];S.kategoriler=S.kategoriler||[];S.gufte=S.gufte||{};S.belgeler=S.belgeler||[];S.mig=S.mig||{};S.gorevler.forEach(g=>{if(!g.durum)g.durum=g.done?"bitti":"yapilacak"});const yetim=S.gorevler.filter(g=>!isBy(g.is));if(yetim.length){const w=genelIs();yetim.forEach(g=>g.is=w.id);yetimKaydet=true}if(okAta())yetimKaydet=true}
 // Sürüm 14: işi olmayan kitap, belge ve kategorileri bir okuma işine bağla (yoksa "Okuma" işi açılır).
 // İlk taşımadan önce bu cihazda bir yedek alınır (mecmua-yedek-okuma). Hiçbir kayıt silinmez; yalnız "is" alanı eklenir.
 function okAta(){const L=[...(S.kitaplar||[]),...(S.belgeler||[]),...(S.kategoriler||[])].filter(x=>!x.is||!isBy(x.is));if(!L.length)return false;
@@ -67,7 +60,7 @@ function okAta(){const L=[...(S.kitaplar||[]),...(S.belgeler||[]),...(S.kategori
   L.forEach(x=>x.is=w.id);return true}
 let yetimKaydet=false;
 let pushT=null;
-function save(){ls.set(VK,JSON.stringify(S));ls.set(TK,String(Date.now()));clearTimeout(pushT);pushT=setTimeout(push,1200);if(typeof gsDegisti==="function")gsDegisti()}
+function save(){sekmeAl();yaz();clearTimeout(pushT);pushT=setTimeout(push,1200);if(typeof gsDegisti==="function")gsDegisti()}
 const isBy=id=>S.isler.find(w=>w.id===id);
 const gBy=id=>S.gorevler.find(g=>g.id===id);
 const altDone=g=>(g.alt||[]).filter(a=>a.done).length;
@@ -105,22 +98,15 @@ function arEkle(date,text,min){const id="mc"+uid();arYaz(p=>{const D=arGunu(p,da
 
 // --- Firebase
 let auth=null,db=null,user=null,known=false;
-const isOwner=u=>!!(u&&u.email&&OWNERS.includes(u.email.toLowerCase()));
+let sahipUid=null;const isOwner=u=>!!(u&&u.uid===sahipUid);
+async function sahipMi(u){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(u.email||"").toLowerCase()));if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")!==SAHIP)return false}catch(e){return false}
+  sahipUid=u.uid;ls.set(SK,JSON.stringify({ad:"berkay",eposta:u.email}));return true}
 let member=false;const ok=()=>!!(user&&member);
-async function checkMember(u){if(!u)return false;if(isOwner(u))return true;
+async function checkMember(u){if(!u)return false;if(await sahipMi(u))return true;
   try{const d=await db.collection("mecmua_izin").doc(String(u.email||"").toLowerCase()).get();return !!d.exists}catch(e){return false}}
-async function push(){clearTimeout(pushT);pushT=null;if(!user||!db||!member)return;const t=+(ls.get(TK)||Date.now());
-  try{await db.collection("mecmua").doc(user.uid).set({veri:JSON.stringify(S),updated:t});setSync("Kaydedildi")}catch(e){setSync("Kaydedilemedi; bağlantı gelince tekrar denenecek")}}
-addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&pushT)push()});
-addEventListener("pagehide",()=>{if(pushT)push()});
-async function pull(u){
-  try{const r=await db.collection("users").doc(u.uid).get();if(r.exists){const d=r.data()&&r.data().data;if(d&&d["arapca-planim"])ls.set(AK,d["arapca-planim"])}}catch(e){}
-  let doc=null;try{doc=await db.collection("mecmua").doc(u.uid).get()}catch(e){setSync("Buluta ulaşılamadı; bu cihazdaki kayıt kullanılıyor");return}
-  const same=ls.get(UK)===u.uid,localT=+(ls.get(TK)||0);
-  if(doc.exists){const r=doc.data();if(!same||(r.updated||0)>localT){try{S=JSON.parse(r.veri)}catch(e){}ls.set(VK,JSON.stringify(S));ls.set(TK,String(r.updated||Date.now()))}else if(localT>(r.updated||0))push()}
-  else{if(!same){S=seed();ls.set(VK,JSON.stringify(S))}ls.set(TK,String(Date.now()));await push()}
-  ls.set(UK,u.uid);load()}
 let syncMsg="";function setSync(t){syncMsg=t;const e=$("acc-sync");if(e)e.textContent=t}
+
+/*__ESITLE__*/
 
 // --- Yönlendirme
 const PAGES={bugun:["Bugün","اَلْيَوْمُ","Bütün işlerin bugünkü görevleri."],plan:["Plan","اَلْخُطَّةُ","Hedefler ve onlara bağlı işler. Yeni bir iş buradan açılır."],takvim:["Takvim","اَلتَّقْوِيمُ","Görevlerin hafta, ay ya da yıl görünümünde, işlerin renkleriyle."],hafta:["Bakış","نَظْرَةٌ","Hafta, ay ya da yıl ölçeğinde hangi işte ne kadar ilerledin, ne aksadı."],okuma:["Okumalarım","","Okuma planındaki kitaplar ve yüklediğin PDF'ler."],kisiler:["Kişiler","","Mecmûa'yı kullanabilecek kişiler. Her kişinin kendi boş alanı olur; kimse başkasının alanını göremez."],arsiv:["Arşiv","اَلْخِزَانَةُ","Biten işler ve tamamlanan görevler; yıllara göre, aranabilir."]};
@@ -154,7 +140,7 @@ function drawNav(){
   if(!user){a.innerHTML="";return}
   const name=user.displayName||user.email||"";const ini=String(name).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toLocaleUpperCase("tr");
   a.innerHTML=`<button type="button" class="acc-me" id="acc-me" aria-haspopup="true" aria-expanded="false"><span class="acc-av">${esc(ini)}</span><span class="acc-nm">${esc(String(name).split(" ")[0])}</span></button>
-  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><nav class="acc-nav" aria-label="Diğer bölümler">${member?`<a href="#hafta">${ICON.hafta}Bakış</a><a href="#arsiv">${ICON.arsiv}Arşiv</a>`:""}</nav><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member?`<div class="acc-ek"><button type="button" class="btn" data-act="aktar">İçe aktar</button><div id="gs-durum">${gsDurum()}</div></div>`:""}${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button><div class="tema" role="group" aria-label="Tema"><span>Tema</span>${[["","Otomatik"],["light","Açık"],["dark","Koyu"]].map(([k,t])=>`<button type="button" data-tema="${k}" aria-pressed="${temaAl()===k}">${t}</button>`).join("")}</div><div class="acc-alt"><a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik</a>${member?`<button type="button" data-act="hsil">Hesabımı sil</button>`:""}</div></div>`}
+  <div class="acc-menu" id="acc-menu" hidden><b>${esc(user.displayName||"")}</b><span>${esc(user.email||"")}</span><nav class="acc-nav" aria-label="Diğer bölümler">${member?`<a href="#hafta">${ICON.hafta}Bakış</a><a href="#arsiv">${ICON.arsiv}Arşiv</a>`:""}</nav><small id="acc-sync">${esc(syncMsg||"Kayıtlar hesabına eşitleniyor.")}</small>${member?`<div class="acc-ek"><button type="button" class="btn" data-act="aktar">İçe aktar</button><button type="button" class="btn" data-act="yedek">Yedek indir</button><div id="gs-durum">${gsDurum()}</div></div>`:""}${member&&isOwner(user)?`<a class="btn" href="#kisiler">Kişiler</a>`:""}${member&&hasPass()?`<button type="button" class="btn" data-act="sifre">Şifremi değiştir</button><form id="f-sifre" hidden style="display:flex;flex-direction:column;gap:6px"><label class="f">Yeni şifre<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><button class="btn main">Kaydet</button></form>`:""}<button type="button" class="btn" data-act="cikis">Çıkış yap</button><div class="tema" role="group" aria-label="Tema"><span>Tema</span>${[["","Otomatik"],["light","Açık"],["dark","Koyu"]].map(([k,t])=>`<button type="button" data-tema="${k}" aria-pressed="${temaAl()===k}">${t}</button>`).join("")}</div><div class="acc-alt"><a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik</a>${member?`<button type="button" data-act="hsil">Hesabımı sil</button>`:""}</div></div>`}
 // Tema tercihi bu cihazda tutulur; boşsa cihazın ayarı izlenir
 function temaAl(){try{const t=localStorage.getItem("mecmua-tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}}
 function temaKur(t){try{if(t)localStorage.setItem("mecmua-tema",t);else localStorage.removeItem("mecmua-tema")}catch(e){}const r=document.documentElement;if(t)r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");
@@ -334,7 +320,7 @@ function render(){setTimeout(odCiz);if(yetimKaydet&&known){yetimKaydet=false;set
   if(user&&!member){m.innerHTML=vYabanci();drawNav();return}
   if(route==="kisiler"){if(isOwner(user)){m.innerHTML=band("kisiler")+`<div class="wrap" id="kisi-root"><div class="empty">Yükleniyor…</div></div>`;drawNav();drawKisiler()}else go("bugun");return}
   if(route==="giris"){history.replaceState(null,"","#bugun");route="bugun"}
-  migrate();document.body.classList.toggle("reading",route==="oku");
+  document.body.classList.toggle("reading",route==="oku");
   if(route==="oku"){if($("rd")&&R.b&&R.b.id===arg&&!okFocus){drawNav();return}m.innerHTML=vOku();drawNav();document.title=((bBy(arg)||{}).ad||"Belge")+" · Mecmûa";okuInit(arg,okFocus);return}
   if(location.hash.startsWith("#gorev-")){const g=gBy(arg);if(g){hl=g.id;if((g.alt||[]).length)OPN.add(g.id);route="is";arg=g.is;
     m.innerHTML=g.tarih===today()?vBugun():vIs()}else m.innerHTML=vBugun()}
@@ -416,10 +402,9 @@ $("add-b").onclick=()=>openAdd();
 // --- Giriş
 function bindLogin(){const f=$("f-giris");if(!f)return;const msg=(t,ok)=>{const e=$("g-msg");e.hidden=!t;e.textContent=t||"";e.classList.toggle("ok",!!ok)};
   const ERR={"auth/invalid-email":"E-posta adresi geçersiz.","auth/invalid-credential":"Kullanıcı adı ya da şifre hatalı.","auth/wrong-password":"Kullanıcı adı ya da şifre hatalı.","auth/user-not-found":"Bu e-postayla bir hesap yok.","auth/too-many-requests":"Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.","auth/network-request-failed":"İnternet bağlantısı yok.","auth/unauthorized-domain":"Bu adres Firebase'de izinli değil (Authorized domains).","auth/popup-closed-by-user":"","auth/cancelled-popup-request":"","auth/popup-blocked":"Tarayıcı giriş penceresini engelledi; yönlendirmeyle deneniyor…","auth/account-exists-with-different-credential":"Bu e-posta başka bir giriş yöntemiyle kayıtlı; e-posta ve şifreyle gir."};
-  const mail=()=>{const v=$("g-mail").value.trim();return ALIAS[v.toLocaleLowerCase("tr")]||v};
-  f.onsubmit=async e=>{e.preventDefault();if(!auth)return;$("g-sub").disabled=true;msg("");try{await auth.signInWithEmailAndPassword(mail(),$("g-pass").value)}catch(x){msg(ERR[x&&x.code]||"Giriş yapılamadı.")}finally{const b=$("g-sub");if(b)b.disabled=false}};
+  const mail=()=>{const v=$("g-mail").value.trim();let k=null;try{k=JSON.parse(ls.get(SK)||"null")}catch(e){}return k&&!v.includes("@")&&trKat(v)===k.ad?k.eposta:v};
+  f.onsubmit=async e=>{e.preventDefault();if(!auth)return;$("g-sub").disabled=true;msg("");if(!mail().includes("@")){msg("Bu cihazda ilk girişin için e-posta adresinin tamamını yaz.");$("g-sub").disabled=false;return}try{await auth.signInWithEmailAndPassword(mail(),$("g-pass").value)}catch(x){msg(ERR[x&&x.code]||"Giriş yapılamadı.")}finally{const b=$("g-sub");if(b)b.disabled=false}};
   $("g-unut").onclick=async()=>{const m=mail();if(!m){msg("Önce kullanıcı adını ya da e-postanı yaz.");return}try{await auth.sendPasswordResetEmail(m);msg("Şifre belirleme bağlantısı e-postana gönderildi. Gelen bağlantıdan yeni şifreni belirle, sonra buradan gir.",true)}catch(x){msg(ERR[x&&x.code]||"Gönderilemedi.")}}}
-async function logout(){if(pushT)await push();[VK,TK,UK,AK].forEach(ls.del);try{await auth.signOut()}catch(e){}location.hash="giris";location.reload()}
 
 /*__OKUMA__*/
 
@@ -459,7 +444,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
 
 // --- Başlat
 load();parse();
-if(!CFG){known=true;user={displayName:"Berkay",email:OWNERS[0],uid:"yerel"};member=true;render()}
+if(!CFG){known=true;user={displayName:"Berkay",email:"",uid:"yerel"};sahipUid="yerel";member=true;render()}
 else{
   if(ls.get(UK)){user=null}
   render();

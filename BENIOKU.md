@@ -16,15 +16,17 @@ Silsiletü'l-Lisan'dan ayrı bir sitedir; aynı Firebase hesabını (arabi-bebe3
 ```
     match /mecmua/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid
-        && (request.auth.token.email == "berkayakiner.tr@gmail.com"
+        && (request.auth.token.email == "SAHIP_EPOSTASI"
             || exists(/databases/$(database)/documents/mecmua_izin/$(request.auth.token.email)));
     }
     match /mecmua_izin/{mail} {
       allow read: if request.auth != null
-        && (request.auth.token.email == "berkayakiner.tr@gmail.com" || request.auth.token.email == mail);
-      allow write: if request.auth != null && request.auth.token.email == "berkayakiner.tr@gmail.com";
+        && (request.auth.token.email == "SAHIP_EPOSTASI" || request.auth.token.email == mail);
+      allow write: if request.auth != null && request.auth.token.email == "SAHIP_EPOSTASI";
     }
 ```
+
+`SAHIP_EPOSTASI` yerine site sahibinin e-postasını yaz; adresi bu dosyaya ya da koda yazma (`src/app.js` yalnız SHA-256 özetini tutar).
 
 Herkes yalnız kendi `mecmua/{uid}` belgesini okuyup yazabilir. Davet listesini (`mecmua_izin`) yalnız site sahibi değiştirebilir.
 
