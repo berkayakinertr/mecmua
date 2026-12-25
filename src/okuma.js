@@ -1,37 +1,10 @@
 // ===== Okumalarım: kitap planı, PDF belgeleri, okuyucu (çizme ve not) =====
-const KAPLAN=/*__KAPLAN__*/[];
-const NOTION=/*__NOTION__*/null;
 const KD={sirada:"Sırada",okunuyor:"Okunuyor",bitti:"Bitti"};
 const BTUR=["Makale","Kitap","Ders notu","Diğer"];
 const RENKLER=[["sari","#facc15","Sarı"],["yesil","#4ade80","Yeşil"],["mavi","#60a5fa","Mavi"],["pembe","#f472b6","Pembe"]];
 const GCID=(window.GOOGLE_CLIENT_ID||"").trim();
 const kBy=id=>(S.kitaplar||[]).find(k=>k.id===id);
 const bBy=id=>(S.belgeler||[]).find(b=>b.id===id);
-
-// --- Notion'daki okuma planı sahibin alanına bir kez aktarılır
-function migrate(){migKaplan();migNotion();migNota1()}
-// 17 Aralık: Mefâtîhu'l-Hüdâ'nın notası değişti (Buhûrîzâde Abdülkerîm Efendi, Düyek)
-function migNota1(){if(!user||!isOwner(user)||!S||(S.mig||{}).nota1)return;let n=0;
-  (S.gorevler||[]).forEach(g=>{(g.lk||[]).forEach(l=>{if(/yedinota\.com\/nota\/12661/.test(l.h||"")){l.h="https://drive.google.com/file/d/17hDyRtgzZqe6LSn_ohhPDhX1lxJobdEH/view";n++;
-    g.not=(g.not||"").replace("Rast (Rehâvî) / Fahte (notada Sofyan) • Itrî","Rast tevşih / Düyek • Buhûrîzâde Abdülkerîm Efendi (yeni nota)")}})});
-  S.mig.nota1=today();if(n)save()}
-function migKaplan(){if(!user||!isOwner(user)||!S||S.mig.kaplan||!KAPLAN.length)return;
-  S.kitaplar=KAPLAN.map((b,i)=>({id:"kp"+i,sira:b[0],ad:b[1],yazar:b[2],asama:b[3],tur:b[4],ps:b[5],pe:b[6],not:b[7],durum:"sirada",sayfa:0,kalan:0,baslama:"",bitis:"",belge:""}));
-  S.mig.kaplan=today();save()}
-// Notion'daki Meşk planı, Günlük Meşk Takvimi ve Classroom Ödevleri (yalnız sahip, bir kez)
-function migNotion(){if(!user||!isOwner(user)||!S||S.mig.notion||!NOTION)return;
-  const is=(id,ad,yeni)=>{let w=S.isler.find(x=>x.id===id)||S.isler.find(x=>(x.ad||"").toLocaleLowerCase("tr")===ad.toLocaleLowerCase("tr"));if(!w){w=Object.assign({id,ad,durum:"aktif",hedef:"",acik:false,olusma:today(),not:"",tasinacak:""},yeni);S.isler.push(w)}w.tasinacak="";return w};
-  const var_=(wid,ad,t)=>S.gorevler.some(g=>g.is===wid&&g.ad===ad&&g.tarih===t);
-  const m=is("mesk","Meşk",{kalip:"program",renk:"bordo",url:""});
-  if(!(m.defter||"").trim())m.defter=NOTION.plan;else if(!m.defter.includes("Meşk ve Repertuvar Planı"))m.defter=NOTION.plan+"\n\n"+m.defter;
-  const AL={A:"A günü · Tevşih",B:"B günü · B. Sıtkı Sezgin",T:"Tekrar"};
-  NOTION.mesk.forEach(([t,a,ad,mu,h,nt,k,n])=>{if(var_(m.id,ad,t))return;const lk=[];if(k)lk.push({t:"Kayıt",h:k});if(n)lk.push({t:"Nota",h:n});
-    S.gorevler.push({id:uid(),is:m.id,ad,tarih:t,min:a==="T"?25:50,h:"",lk,not:[AL[a],mu,h,nt].filter(Boolean).join(" · "),alt:(NOTION.meskAlt[a]||[]).map(x=>({t:x,h:"",done:false})),done:false,durum:"yapilacak"})});
-  const c=is("classroom","Classroom",{kalip:"odev",renk:"kehribar",url:"https://classroom.google.com/"});
-  NOTION.classroom.forEach(([ad,t,d,nt,u])=>{if(var_(c.id,ad,t))return;const bit=d==="notlandi"||d==="teslim";
-    S.gorevler.push({id:uid(),is:c.id,ad,tarih:t,min:0,h:"",lk:[{t:"Classroom'da aç",h:u}],not:nt,alt:[],done:bit,durum:bit?"bitti":"yapilacak",bitis:bit?t:""})});
-  const o=S.isler.find(x=>x.id==="okuma");if(o)o.tasinacak="";
-  S.mig.notion=today();save()}
 
 // --- Bu cihazdaki PDF deposu (IndexedDB)
 const IDB={p:null,open(){return this.p||(this.p=new Promise((ok,no)=>{try{const r=indexedDB.open("mecmua-pdf",1);r.onupgradeneeded=()=>r.result.createObjectStore("dosya");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
@@ -114,7 +87,7 @@ function kCard(k){const pct=k.sayfa?Math.min(100,Math.round((k.kalan||0)/k.sayfa
     <span class="muted" style="font-size:13px">${k.sayfa?`%${pct}`:"Sayfa sayısını yazınca ilerleme görünür."}</span>
     <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${b?`<a class="btn" href="#oku-${esc(b.id)}">PDF'i aç</a>`:`<label class="btn">PDF ekle<input type="file" accept="application/pdf" hidden data-up-kitap="${esc(k.id)}"></label>`}</span></div></div>`}
 let DL=[],DPAN=false;
-function okIcerik(){migrate();if(okAta())setTimeout(save);const K=okK(),B=okB();const q=okQ.trim().toLocaleLowerCase("tr");const m=s=>!q||String(s||"").toLocaleLowerCase("tr").includes(q);
+function okIcerik(){if(okAta())setTimeout(save);const K=okK(),B=okB();const q=okQ.trim().toLocaleLowerCase("tr");const m=s=>!q||String(s||"").toLocaleLowerCase("tr").includes(q);
   const dn=K.filter(k=>k.durum==="bitti").length;
   const head=`<div class="row" style="justify-content:space-between;align-items:center"><div class="seg" role="group" aria-label="Görünüm"><button type="button" data-ot="kitap" aria-pressed="${okTab==="kitap"}">Kitaplar <small>${K.length}</small></button><button type="button" data-ot="belge" aria-pressed="${okTab==="belge"}">Belgeler <small>${B.length}</small></button></div>
    <div class="search" style="flex:1;max-width:420px"><input id="ok-q" type="search" placeholder="${okTab==="kitap"?"Kitap ya da yazar ara":"Belge, yazar ya da not ara"}" value="${esc(okQ)}" aria-label="Ara"></div></div>`;
